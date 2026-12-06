@@ -49,8 +49,9 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // Must run before super.onCreate() (required since core-splashscreen 1.2).
         installSplashScreen()
+        super.onCreate(savedInstanceState)
         setContent {
             LaunchedEffect(key1 = true) {
                 downloadingOnboardingScreenViewModel.getIsOnboardingCompleted()
