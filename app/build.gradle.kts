@@ -79,6 +79,9 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 
+    // Design system (2.0 UI). Only used by the debug spike preview until M2.
+    implementation(libs.jenga)
+
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
