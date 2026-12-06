@@ -1,8 +1,8 @@
 [versions]
-agp = "8.13.2"
+agp = "9.5.3"
 kotlin = "2.3.20"
 ksp = "2.3.15"
-hilt = "2.58"
+hilt = "2.61"
 googleServices = "4.4.4"
 crashlyticsGradle = "3.0.8"
 
@@ -66,7 +66,6 @@ androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", vers
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
