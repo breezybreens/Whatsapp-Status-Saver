@@ -29,7 +29,12 @@ fun secret(name: String): String =
 
 android {
     namespace = "com.breens.whatsappstatussaver"
-    compileSdk = 36
+    // 37.1: Compose 1.13 (BOM 2026.12) needs the API 37 minor release. targetSdk stays 35.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.breens.whatsappstatussaver"
