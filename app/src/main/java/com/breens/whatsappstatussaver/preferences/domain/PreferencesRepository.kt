@@ -44,6 +44,11 @@ interface PreferencesRepository {
 
     suspend fun setNotifyEnabled(enabled: Boolean)
 
+    /** The user closed the "Turn on" banner on the Statuses tab; don't show it again. */
+    fun notifyBannerDismissed(): Flow<Boolean>
+
+    suspend fun setNotifyBannerDismissed()
+
     /**
      * Keys of the statuses the watcher saw on its last check (see `NewStatuses`), or null before
      * its first check. Null means "take a baseline": nothing is new on the first check.

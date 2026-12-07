@@ -1,16 +1,11 @@
 package com.breens.whatsappstatussaver.settings
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,9 +32,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -52,6 +44,12 @@ import com.breens.whatsappstatussaver.core.model.MediaKind
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.core.save.SaveNaming
 import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
+import com.breens.whatsappstatussaver.watcher.BatteryBrand
+import com.breens.whatsappstatussaver.watcher.notificationsAllowed
+import com.breens.whatsappstatussaver.watcher.rememberTurnOnNotifications
+import com.breens.whatsappstatussaver.watcher.runsUnrestricted
+import io.github.joelkanyi.jenga.component.button.JengaButton
+import io.github.joelkanyi.jenga.component.button.JengaButtonSize
 import io.github.joelkanyi.jenga.component.card.JengaCard
 import io.github.joelkanyi.jenga.component.card.JengaCardVariant
 import io.github.joelkanyi.jenga.component.divider.JengaDivider
@@ -133,6 +131,10 @@ fun SettingsScreen(
             item {
                 SettingsGroup(title = stringResource(R.string.settings_new_statuses)) {
                     NotifyRow(enabled = notifyEnabled, onChange = viewModel::setNotifyEnabled)
+                    if (notifyEnabled) {
+                        JengaDivider()
+                        BatteryRow()
+                    }
                 }
             }
         }
@@ -230,20 +232,14 @@ fun SettingsScreen(
 @Composable
 private fun NotifyRow(enabled: Boolean, onChange: (Boolean) -> Unit) {
     val context = LocalContext.current
-    val activity = LocalActivity.current
     var allowed by remember { mutableStateOf(notificationsAllowed(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = notificationsAllowed(context) }
-
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        allowed = notificationsAllowed(context)
-        when {
-            granted -> onChange(true)
-            // Denied for good: the system won't ask again, so send the user to the app's settings.
-            activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS) ->
-                openNotificationSettings(context)
-        }
-    }
+    val turnOn = rememberTurnOnNotifications(
+        onAllowed = {
+            allowed = notificationsAllowed(context)
+            onChange(true)
+        },
+    )
 
     val checked = enabled && allowed
     JengaListItem(
@@ -255,38 +251,77 @@ private fun NotifyRow(enabled: Boolean, onChange: (Boolean) -> Unit) {
         modifier = Modifier.toggleable(
             value = checked,
             role = Role.Switch,
-            onValueChange = { on ->
-                when {
-                    !on -> onChange(false)
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-                        PackageManager.PERMISSION_GRANTED ->
-                        permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    !allowed -> {
-                        onChange(true)
-                        openNotificationSettings(context)
-                    }
-                    else -> onChange(true)
-                }
-            },
+            onValueChange = { on -> if (on) turnOn() else onChange(false) },
         ),
         trailingContent = { JengaToggle(checked = checked, onCheckedChange = null) },
     )
 }
 
-private fun notificationsAllowed(context: Context): Boolean {
-    val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    return permitted && NotificationManagerCompat.from(context).areNotificationsEnabled()
+/** Whether Android may pause the app to save battery, with help per phone brand. */
+@Composable
+private fun BatteryRow() {
+    val context = LocalContext.current
+    var unrestricted by remember { mutableStateOf(runsUnrestricted(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { unrestricted = runsUnrestricted(context) }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
+
+    JengaListItem(
+        headline = stringResource(R.string.settings_battery),
+        supporting = stringResource(if (unrestricted) R.string.settings_battery_ok else R.string.settings_battery_limited),
+        supportingMaxLines = 2,
+        onClick = { showHelp = true },
+        trailingContent = { JengaIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
+    )
+    if (showHelp) {
+        BatteryHelpSheet(onDismiss = { showHelp = false })
+    }
 }
 
-private fun openNotificationSettings(context: Context) {
-    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-    } else {
-        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+@Composable
+private fun BatteryHelpSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val spacing = JengaTheme.spacing
+    val appName = stringResource(R.string.app_name)
+    JengaBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+        ) {
+            JengaText(
+                text = stringResource(R.string.battery_title),
+                style = JengaTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+            JengaText(text = stringResource(R.string.battery_body, appName), style = JengaTheme.typography.bodyMedium)
+            JengaText(
+                text = stringResource(
+                    when (BatteryBrand.current()) {
+                        BatteryBrand.Samsung -> R.string.battery_steps_samsung
+                        BatteryBrand.Xiaomi -> R.string.battery_steps_xiaomi
+                        BatteryBrand.Transsion -> R.string.battery_steps_transsion
+                        BatteryBrand.Oppo -> R.string.battery_steps_oppo
+                        BatteryBrand.Other -> R.string.battery_steps_other
+                    },
+                    appName,
+                ),
+                style = JengaTheme.typography.titleMedium,
+            )
+            JengaButton(
+                text = stringResource(R.string.battery_open_settings),
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                        )
+                    }
+                    onDismiss()
+                },
+                size = JengaButtonSize.Large,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.navigationBarsPadding())
+        }
     }
-    runCatching { context.startActivity(intent) }
 }
 
 @Composable

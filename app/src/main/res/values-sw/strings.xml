@@ -175,4 +175,21 @@
     <string name="notify_watching_title">Tayari kuhifadhi hali mpya</string>
     <string name="notify_watching_body">Tazama hali kwenye WhatsApp upate kitufe cha Hifadhi</string>
     <string name="notify_action_stop">Simamisha</string>
+
+    <!-- Notify banner and battery help (spec 2.7). Draft: needs native review. -->
+    <string name="statuses_notify_banner">Pata kitufe cha Hifadhi mara unapotazama hali.</string>
+    <string name="statuses_notify_banner_on">Washa</string>
+    <string name="statuses_notify_banner_dismiss">Ondoa</string>
+    <string name="statuses_notify_turned_on">Utapata kitufe cha Hifadhi baada ya kutazama hali</string>
+    <string name="settings_battery">Betri</string>
+    <string name="settings_battery_ok">Bila vikwazo · arifa zinafika kwa wakati</string>
+    <string name="settings_battery_limited">Imeboreshwa · arifa zinaweza kuchelewa. Gusa upate msaada.</string>
+    <string name="battery_title">Pata arifa kwa wakati</string>
+    <string name="battery_body">Simu zingine husitisha programu zilizo chinichini ili kuokoa betri. Arifa zikichelewa au zisipofika, ruhusu %1$s ifanye kazi chinichini:</string>
+    <string name="battery_steps_samsung">Mipangilio › Programu › %1$s › Betri › Bila vikwazo</string>
+    <string name="battery_steps_xiaomi">Mipangilio › Programu › Dhibiti programu › %1$s › washa Kujianzisha, kisha Kiokoa betri › Bila vikwazo</string>
+    <string name="battery_steps_transsion">Phone Master › Kujianzisha kwa programu › washa %1$s, kisha Mipangilio › Programu › %1$s › Betri › Ruhusu shughuli za chinichini</string>
+    <string name="battery_steps_oppo">Mipangilio › Programu › %1$s › Matumizi ya betri › Ruhusu shughuli za chinichini</string>
+    <string name="battery_steps_other">Mipangilio › Programu › %1$s › Betri › Bila vikwazo (kwenye simu zingine: Haijaboreshwa)</string>
+    <string name="battery_open_settings">Fungua mipangilio ya programu</string>
 </resources>

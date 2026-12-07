@@ -186,4 +186,21 @@
     <string name="notify_watching_title">Pronto para salvar status novos</string>
     <string name="notify_watching_body">Veja um status no WhatsApp para ter o botão Salvar</string>
     <string name="notify_action_stop">Parar</string>
+
+    <!-- Notify banner and battery help (spec 2.7). Draft: needs native review. -->
+    <string name="statuses_notify_banner">Tenha um botão Salvar assim que vir um status.</string>
+    <string name="statuses_notify_banner_on">Ativar</string>
+    <string name="statuses_notify_banner_dismiss">Dispensar</string>
+    <string name="statuses_notify_turned_on">Você terá um botão Salvar depois de ver um status</string>
+    <string name="settings_battery">Bateria</string>
+    <string name="settings_battery_ok">Sem restrições · as notificações chegam na hora</string>
+    <string name="settings_battery_limited">Otimizada · as notificações podem atrasar. Toque para ver ajuda.</string>
+    <string name="battery_title">Receba as notificações na hora</string>
+    <string name="battery_body">Alguns celulares pausam apps em segundo plano para economizar bateria. Se as notificações atrasarem ou não chegarem, deixe o %1$s funcionar em segundo plano:</string>
+    <string name="battery_steps_samsung">Configurações › Aplicativos › %1$s › Bateria › Sem restrições</string>
+    <string name="battery_steps_xiaomi">Configurações › Apps › Gerenciar apps › %1$s › Início automático ativado, depois Economia de bateria › Sem restrições</string>
+    <string name="battery_steps_transsion">Phone Master › Início automático › ative o %1$s, depois Configurações › Apps › %1$s › Bateria › Permitir atividade em segundo plano</string>
+    <string name="battery_steps_oppo">Configurações › Apps › %1$s › Uso da bateria › Permitir atividade em segundo plano</string>
+    <string name="battery_steps_other">Configurações › Apps › %1$s › Bateria › Sem restrições (em alguns celulares: Não otimizado)</string>
+    <string name="battery_open_settings">Abrir configurações do app</string>
 </resources>

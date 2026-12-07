@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.HideImage
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.runtime.Composable
@@ -61,6 +62,7 @@ import com.breens.whatsappstatussaver.core.access.rememberAccessRequester
 import com.breens.whatsappstatussaver.core.design.MediaTile
 import com.breens.whatsappstatussaver.core.design.SelectionBar
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
+import com.breens.whatsappstatussaver.watcher.rememberTurnOnNotifications
 import io.github.joelkanyi.jenga.component.button.JengaButton
 import io.github.joelkanyi.jenga.component.button.JengaButtonVariant
 import io.github.joelkanyi.jenga.component.button.JengaIconButton
@@ -199,6 +201,19 @@ private fun StatusesContent(
             )
         }
 
+        // Prototype: only above the photo and video grids, and not while selecting.
+        val showBanner = state.showNotifyBanner && showTabs && !state.selecting && state.tab != StatusTab.Saved
+        if (showBanner) {
+            LaunchedEffect(Unit) { sendEvent(StatusesScreenUiEvents.NotifyBannerShown) }
+            NotifyBanner(
+                onTurnOn = { sendEvent(StatusesScreenUiEvents.TurnOnNotifications) },
+                onDismiss = { sendEvent(StatusesScreenUiEvents.DismissNotifyBanner) },
+                modifier = Modifier
+                    .padding(horizontal = spacing.md)
+                    .padding(bottom = spacing.sm),
+            )
+        }
+
         JengaPullToRefresh(
             isRefreshing = state.isRefreshing,
             onRefresh = { sendEvent(StatusesScreenUiEvents.Refresh) },
@@ -221,6 +236,40 @@ private fun StatusesContent(
                 state.tiles.isEmpty() -> CenteredScrollable { EmptyTabState(tab = state.tab) }
                 else -> StatusesGrid(state = state, sendEvent = sendEvent)
             }
+        }
+    }
+}
+
+/** "Get a Save button the moment you view a status." with Turn on (spec 2.7, prototype home banner). */
+@Composable
+private fun NotifyBanner(onTurnOn: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = JengaTheme.colors
+    val turnOn = rememberTurnOnNotifications(onAllowed = onTurnOn)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(JengaTheme.spacing.sm),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.brandSubtle)
+            .padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+    ) {
+        JengaIcon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = colors.onBrandSubtle, size = 20.dp)
+        JengaText(
+            text = stringResource(R.string.statuses_notify_banner),
+            style = JengaTheme.typography.bodyMedium,
+            color = colors.onBrandSubtle,
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 8.dp),
+        )
+        JengaButton(text = stringResource(R.string.statuses_notify_banner_on), onClick = turnOn)
+        JengaIconButton(onClick = onDismiss) {
+            JengaIcon(
+                Icons.Rounded.Close,
+                contentDescription = stringResource(R.string.statuses_notify_banner_dismiss),
+                tint = colors.onBrandSubtle,
+            )
         }
     }
 }

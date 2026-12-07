@@ -65,6 +65,9 @@ object Events {
     fun notificationShown(count: Int, source: String, latencyS: Long? = null) =
         event("notification_shown", "count" to count, "source" to source, "latency_s" to latencyS)
 
+    /** The "Turn on" banner on the Statuses tab: [action] is shown, turn_on or dismiss (experiment opt-in rate). */
+    fun notifyBanner(action: String) = event("notify_banner", "action" to action)
+
     /** The live watch started, listening to [folders] status folders. */
     fun watcherStarted(folders: Int) = event("watcher_started", "folders" to folders)
 

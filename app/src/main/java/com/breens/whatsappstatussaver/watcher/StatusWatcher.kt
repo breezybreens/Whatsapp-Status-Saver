@@ -1,5 +1,6 @@
 package com.breens.whatsappstatussaver.watcher
 
+import android.content.Context
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.breens.whatsappstatussaver.BuildConfig
@@ -14,6 +15,7 @@ import com.breens.whatsappstatussaver.core.save.SaveRepository
 import com.breens.whatsappstatussaver.core.statuses.StatusLoadResult
 import com.breens.whatsappstatussaver.core.statuses.StatusRepository
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -30,6 +32,7 @@ import kotlinx.coroutines.withContext
  */
 @Singleton
 class StatusWatcher @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val statusAccess: StatusAccess,
     private val statusRepository: StatusRepository,
     private val saveRepository: SaveRepository,
@@ -69,8 +72,17 @@ class StatusWatcher @Inject constructor(
         }
     }
 
-    /** Forget the snapshot, so turning the feature back on starts from a fresh baseline. */
-    suspend fun reset() = mutex.withLock { preferences.setWatcherSnapshot(null) }
+    /**
+     * Turns new-status notifications on or off. Call with true only once notifications are
+     * allowed (see rememberTurnOnNotifications); the app must be on screen to start the live watch.
+     */
+    suspend fun setEnabled(enabled: Boolean) {
+        // Start from what's in the folders now: only statuses viewed from here on are new.
+        mutex.withLock { preferences.setWatcherSnapshot(null) }
+        if (enabled) check(source = "settings", notify = false)
+        preferences.setNotifyEnabled(enabled)
+        if (enabled) StatusWatchService.start(context)
+    }
 
     /** Statuses from each app we could read just now. Apps that failed are left out. */
     private suspend fun loadGranted(): Map<WhatsAppApp, List<StatusItem>> {

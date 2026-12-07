@@ -206,4 +206,21 @@
     <string name="notify_watching_title">Ready to save new statuses</string>
     <string name="notify_watching_body">View a status in WhatsApp to get a Save button</string>
     <string name="notify_action_stop">Stop</string>
+
+    <!-- Notify banner and battery help (spec 2.7). -->
+    <string name="statuses_notify_banner">Get a Save button the moment you view a status.</string>
+    <string name="statuses_notify_banner_on">Turn on</string>
+    <string name="statuses_notify_banner_dismiss">Dismiss</string>
+    <string name="statuses_notify_turned_on">You\'ll get a Save button after viewing a status</string>
+    <string name="settings_battery">Battery</string>
+    <string name="settings_battery_ok">Unrestricted · notifications arrive on time</string>
+    <string name="settings_battery_limited">Optimised · notifications may be late. Tap for help.</string>
+    <string name="battery_title">Keep notifications on time</string>
+    <string name="battery_body">Some phones pause apps in the background to save battery. If notifications come late or not at all, let %1$s run in the background:</string>
+    <string name="battery_steps_samsung">Settings › Apps › %1$s › Battery › Unrestricted</string>
+    <string name="battery_steps_xiaomi">Settings › Apps › Manage apps › %1$s › Autostart on, then Battery saver › No restrictions</string>
+    <string name="battery_steps_transsion">Phone Master › App auto-start › turn on %1$s, then Settings › Apps › %1$s › Battery › Allow background activity</string>
+    <string name="battery_steps_oppo">Settings › Apps › %1$s › Battery usage › Allow background activity</string>
+    <string name="battery_steps_other">Settings › Apps › %1$s › Battery › Unrestricted (on some phones: Not optimised)</string>
+    <string name="battery_open_settings">Open app settings</string>
 </resources>

@@ -175,4 +175,21 @@
     <string name="notify_watching_title">नए स्टेटस सेव करने के लिए तैयार</string>
     <string name="notify_watching_body">सेव बटन पाने के लिए WhatsApp में कोई स्टेटस देखें</string>
     <string name="notify_action_stop">रोकें</string>
+
+    <!-- Notify banner and battery help (spec 2.7). Draft: needs native review. -->
+    <string name="statuses_notify_banner">स्टेटस देखते ही सेव बटन पाएं।</string>
+    <string name="statuses_notify_banner_on">चालू करें</string>
+    <string name="statuses_notify_banner_dismiss">हटाएं</string>
+    <string name="statuses_notify_turned_on">स्टेटस देखने के बाद आपको सेव बटन मिलेगा</string>
+    <string name="settings_battery">बैटरी</string>
+    <string name="settings_battery_ok">बिना पाबंदी · सूचनाएं समय पर आती हैं</string>
+    <string name="settings_battery_limited">ऑप्टिमाइज़ की गई · सूचनाएं देर से आ सकती हैं। मदद के लिए टैप करें।</string>
+    <string name="battery_title">सूचनाएं समय पर पाएं</string>
+    <string name="battery_body">कुछ फ़ोन बैटरी बचाने के लिए बैकग्राउंड में ऐप रोक देते हैं। अगर सूचनाएं देर से आती हैं या नहीं आतीं, तो %1$s को बैकग्राउंड में चलने दें:</string>
+    <string name="battery_steps_samsung">सेटिंग्स › ऐप्स › %1$s › बैटरी › बिना पाबंदी</string>
+    <string name="battery_steps_xiaomi">सेटिंग्स › ऐप्स › ऐप्स प्रबंधित करें › %1$s › ऑटोस्टार्ट चालू करें, फिर बैटरी सेवर › कोई पाबंदी नहीं</string>
+    <string name="battery_steps_transsion">Phone Master › ऐप ऑटो-स्टार्ट › %1$s चालू करें, फिर सेटिंग्स › ऐप्स › %1$s › बैटरी › बैकग्राउंड गतिविधि की अनुमति दें</string>
+    <string name="battery_steps_oppo">सेटिंग्स › ऐप्स › %1$s › बैटरी उपयोग › बैकग्राउंड गतिविधि की अनुमति दें</string>
+    <string name="battery_steps_other">सेटिंग्स › ऐप्स › %1$s › बैटरी › बिना पाबंदी (कुछ फ़ोन पर: ऑप्टिमाइज़ नहीं)</string>
+    <string name="battery_open_settings">ऐप सेटिंग्स खोलें</string>
 </resources>
