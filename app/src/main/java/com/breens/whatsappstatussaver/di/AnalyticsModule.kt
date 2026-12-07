@@ -1,11 +1,17 @@
 package com.breens.whatsappstatussaver.di
 
+import android.content.Context
+import com.breens.whatsappstatussaver.BuildConfig
+import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
+import com.breens.whatsappstatussaver.core.analytics.CompositeTracker
+import com.breens.whatsappstatussaver.core.analytics.FirebaseTracker
+import com.breens.whatsappstatussaver.core.analytics.MixpanelTracker
 import com.google.firebase.Firebase
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.analytics
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -15,7 +21,10 @@ object AnalyticsModule {
 
     @Provides
     @Singleton
-    fun analytics(): FirebaseAnalytics {
-        return Firebase.analytics
-    }
+    fun provideAnalyticsTracker(@ApplicationContext context: Context): AnalyticsTracker = CompositeTracker(
+        listOf(
+            FirebaseTracker(Firebase.analytics),
+            MixpanelTracker(context, BuildConfig.MIXPANEL_TOKEN),
+        ),
+    )
 }

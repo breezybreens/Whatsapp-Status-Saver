@@ -1,98 +1,79 @@
 package com.breens.whatsappstatussaver.navigation
 
-import android.net.Uri
-import android.os.Build
-import androidx.annotation.RequiresApi
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
+import com.breens.whatsappstatussaver.apps.AppsScreen
 import com.breens.whatsappstatussaver.onboarding.OnboardingScreen
-import com.breens.whatsappstatussaver.player.domain.Video
-import com.breens.whatsappstatussaver.player.domain.VideoType
-import com.breens.whatsappstatussaver.player.presentation.PreviewVideoScreen
+import com.breens.whatsappstatussaver.saved.SavedScreen
 import com.breens.whatsappstatussaver.settings.SettingsScreen
 import com.breens.whatsappstatussaver.statuses.presentation.StatusesScreen
 import com.breens.whatsappstatussaver.statuses.presentation.StatusesViewModel
-import com.google.gson.Gson
+import com.breens.whatsappstatussaver.viewer.ViewerScreen
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun WhatsappStatusSaverNavHost(
     navHostController: NavHostController,
-    startDestination: String,
+    startDestination: Any,
+    onSelectionModeChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
     statusesViewModel: StatusesViewModel = hiltViewModel(),
 ) {
-    LaunchedEffect(key1 = Unit) {
-        statusesViewModel.getSavedUri()
-    }
-
-    val savedUri = statusesViewModel.statusesScreenUiState.collectAsState().value.uri
-
     NavHost(
         navController = navHostController,
         startDestination = startDestination,
-        enterTransition = {
-            slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = tween(700),
-            )
-        },
-        exitTransition = {
-            slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Right,
-                animationSpec = tween(700),
-            )
-        },
+        modifier = modifier,
+        enterTransition = { fadeIn() },
+        exitTransition = { fadeOut() },
     ) {
-        composable(route = Screen.StatusesScreen.route) {
-            StatusesScreen(
-                viewModel = statusesViewModel,
-                savedUri = savedUri,
-                playVideo = {
-                    val video = Video(videoUri = it.toString())
-                    val json = Uri.encode(Gson().toJson(video))
-                    navHostController.navigate(
-                        route = "preview_video/$json",
-                    )
-                }
-            )
+        composable<OnboardingRoute> {
+            OnboardingScreen(onGetStarted = { navHostController.navigate(AppsRoute()) })
         }
 
-        composable(route = Screen.OnboardingScreen.route) {
-            OnboardingScreen(
-                navigateToStatusScreen = {
-                    navHostController.navigate(
-                        route = Screen.StatusesScreen.route,
-                    )
+        composable<AppsRoute> { entry ->
+            val fromSettings = entry.toRoute<AppsRoute>().fromSettings
+            AppsScreen(
+                onBack = { navHostController.popBackStack() },
+                onDone = {
+                    if (fromSettings) {
+                        navHostController.popBackStack()
+                    } else {
+                        navHostController.navigate(StatusesRoute) {
+                            // Back from Statuses should leave the app, not return to onboarding.
+                            popUpTo<OnboardingRoute> { inclusive = true }
+                        }
+                    }
                 },
             )
         }
 
-        composable(
-            route = Screen.PreviewVideoScreen.route,
-            arguments = listOf(navArgument("video") { type = VideoType() })
-        ) { backStackEntry ->
-            PreviewVideoScreen(
-                video = backStackEntry.arguments?.getParcelable("video"),
-                navigateBack = {
-                    navHostController.popBackStack()
-                }
+        composable<StatusesRoute> {
+            StatusesScreen(
+                viewModel = statusesViewModel,
+                openViewer = { index -> navHostController.navigate(ViewerRoute(startIndex = index)) },
+                onSelectionModeChange = onSelectionModeChange,
             )
         }
 
-        composable(route = Screen.SettingsScreen.route) {
-            SettingsScreen(
-                navigateBack = {
-                    navHostController.popBackStack()
-                }
+        composable<SavedRoute> {
+            SavedScreen(
+                openViewer = { index -> navHostController.navigate(ViewerRoute(startIndex = index)) },
+                onSelectionModeChange = onSelectionModeChange,
             )
+        }
+
+        composable<SettingsRoute> {
+            SettingsScreen(openApps = { navHostController.navigate(AppsRoute(fromSettings = true)) })
+        }
+
+        composable<ViewerRoute> {
+            ViewerScreen(onClose = { navHostController.popBackStack() })
         }
     }
 }

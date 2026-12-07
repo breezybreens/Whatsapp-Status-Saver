@@ -1,14 +1,31 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
 }
+
+/**
+ * Mixpanel project tokens. Never commit them: set them in local.properties, as Gradle
+ * properties, or as CI environment variables. A blank token turns Mixpanel off.
+ * Debug builds use a separate project so test events never reach production data.
+ */
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+fun secret(name: String): String =
+    providers.gradleProperty(name).orNull
+        ?: providers.environmentVariable(name).orNull
+        ?: localProperties.getProperty(name)
+        ?: ""
 
 android {
     namespace = "com.breens.whatsappstatussaver"
@@ -17,7 +34,7 @@ android {
     defaultConfig {
         applicationId = "com.breens.whatsappstatussaver"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 4
         versionName = "1.3"
 
@@ -27,8 +44,17 @@ android {
         }
     }
 
+    // Per-app language (spec 2.1 R8): AGP writes locales_config.xml from the values-* folders.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildTypes {
+        debug {
+            buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN_DEBUG")}\"")
+        }
         release {
+            buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN")}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -60,6 +86,7 @@ kotlin {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
@@ -78,7 +105,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 
-    // Design system (2.0 UI). Only used by the debug spike preview until M2.
+    // Design system (2.0 UI)
     implementation(libs.jenga)
 
     // Hilt
@@ -87,6 +114,7 @@ dependencies {
 
     // Images & video
     implementation(libs.coil.compose)
+    implementation(libs.coil.video)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
 
@@ -94,8 +122,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
-
-    implementation(libs.gson)
+    implementation(libs.mixpanel)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

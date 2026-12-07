@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Legacy (Android 7–9) status folders and saved files live on primary shared storage. -->
+    <external-path
+        name="external"
+        path="." />
+</paths>

@@ -1,134 +1,301 @@
 package com.breens.whatsappstatussaver.settings
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.clickable
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.SupportAgent
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.core.net.toUri
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.breens.whatsappstatussaver.BuildConfig
+import com.breens.whatsappstatussaver.R
+import com.breens.whatsappstatussaver.core.locale.AppLanguage
+import com.breens.whatsappstatussaver.core.model.MediaKind
+import com.breens.whatsappstatussaver.core.model.WhatsAppApp
+import com.breens.whatsappstatussaver.core.save.SaveNaming
+import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
+import io.github.joelkanyi.jenga.component.card.JengaCard
+import io.github.joelkanyi.jenga.component.card.JengaCardVariant
+import io.github.joelkanyi.jenga.component.divider.JengaDivider
+import io.github.joelkanyi.jenga.component.icon.JengaIcon
+import io.github.joelkanyi.jenga.component.feedback.JengaBottomSheet
+import io.github.joelkanyi.jenga.component.list.JengaListItem
+import io.github.joelkanyi.jenga.component.list.JengaRadioListItem
+import io.github.joelkanyi.jenga.component.selection.JengaToggle
+import io.github.joelkanyi.jenga.component.tabs.JengaSegmentedControl
+import io.github.joelkanyi.jenga.component.text.JengaText
+import io.github.joelkanyi.jenga.theme.JengaTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+private const val PRIVACY_POLICY_URL =
+    "https://doc-hosting.flycricket.io/status-saver-privacy-policy/5be064ae-5023-4c71-8101-8c7afe18880d/privacy"
+private const val SUPPORT_EMAIL = "mbakabreens@gmail.com"
+
 @Composable
 fun SettingsScreen(
-    navigateBack: () -> Unit,
+    openApps: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val analyticsEnabled by viewModel.analyticsEnabled.collectAsStateWithLifecycle()
+    val readApps by viewModel.readApps.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshApps() }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(text = "Settings", style = MaterialTheme.typography.titleLarge)
-                },
-                navigationIcon = {
-                    IconButton(onClick = navigateBack) {
-                        Icon(imageVector = Icons.Filled.ArrowBack, contentDescription = null)
-                    }
-                }
+    val context = LocalContext.current
+    val spacing = JengaTheme.spacing
+    var choosingLanguage by rememberSaveable { mutableStateOf(false) }
+    // Read on each composition: the activity is recreated when the language changes.
+    val language = AppLanguage.current()
+
+    if (choosingLanguage) {
+        LanguageSheet(
+            current = language,
+            onPick = {
+                choosingLanguage = false
+                viewModel.setLanguage(it)
+            },
+            onDismiss = { choosingLanguage = false },
+        )
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = spacing.md, vertical = spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(spacing.lg),
+    ) {
+        item {
+            JengaText(
+                text = stringResource(R.string.nav_settings),
+                style = JengaTheme.typography.headingMedium,
+                modifier = Modifier
+                    .padding(horizontal = spacing.xs)
+                    .semantics { heading() },
             )
         }
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier.padding(paddingValues),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                SettingCard(
-                    label = "Privacy Policy",
-                    icon = Icons.Filled.Policy,
-                    onClick = {
-                        navigateToPrivacyPolicy(context = context)
-                    }
+
+        item {
+            SettingsGroup(title = stringResource(R.string.settings_appearance)) {
+                Column(
+                    modifier = Modifier.padding(spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    JengaText(text = stringResource(R.string.settings_theme), style = JengaTheme.typography.titleMedium)
+                    val modes = ThemeMode.entries
+                    JengaSegmentedControl(
+                        selectedIndex = modes.indexOf(themeMode),
+                        segments = modes.map { stringResource(it.labelRes) },
+                        onSelect = { viewModel.setThemeMode(modes[it]) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+
+        item {
+            SettingsGroup(title = stringResource(R.string.settings_storage)) {
+                JengaListItem(
+                    headline = stringResource(R.string.settings_language),
+                    supporting = language.label(),
+                    onClick = { choosingLanguage = true },
+                    trailingContent = {
+                        JengaIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+                    },
+                )
+                JengaDivider()
+                JengaListItem(
+                    headline = stringResource(R.string.settings_whatsapp_apps),
+                    supporting = readApps?.let { appsSummary(context, it) },
+                    onClick = openApps,
+                    trailingContent = {
+                        JengaIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+                    },
+                )
+                JengaDivider()
+                // Where saves go. Not a choice: MediaStore decides the top-level folder.
+                JengaListItem(
+                    headline = stringResource(R.string.settings_save_to),
+                    supporting = stringResource(
+                        R.string.settings_save_to_value,
+                        SaveNaming.relativePath(MediaKind.Image).trimEnd('/'),
+                        SaveNaming.relativePath(MediaKind.Video).trimEnd('/'),
+                    ),
+                    supportingMaxLines = 2,
                 )
             }
-            item {
-                SettingCard(
-                    label = "Support",
-                    icon = Icons.Filled.SupportAgent,
-                    onClick = {
-                        sendSupportEmail(context = context)
-                    }
+        }
+
+        item {
+            SettingsGroup(title = stringResource(R.string.settings_privacy)) {
+                JengaListItem(
+                    headline = stringResource(R.string.settings_usage_data),
+                    supporting = stringResource(R.string.settings_usage_data_body),
+                    supportingMaxLines = 3,
+                    modifier = Modifier.toggleable(
+                        value = analyticsEnabled,
+                        role = Role.Switch,
+                        onValueChange = viewModel::setAnalyticsEnabled,
+                    ),
+                    trailingContent = { JengaToggle(checked = analyticsEnabled, onCheckedChange = null) },
+                )
+                JengaDivider()
+                JengaListItem(
+                    headline = stringResource(R.string.settings_privacy_policy),
+                    onClick = { openUrl(context, PRIVACY_POLICY_URL) },
+                    trailingContent = {
+                        JengaIcon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                    },
                 )
             }
+        }
+
+        item {
+            SettingsGroup(title = stringResource(R.string.settings_about)) {
+                JengaListItem(
+                    headline = stringResource(R.string.settings_rate),
+                    onClick = { openPlayListing(context) },
+                    trailingContent = {
+                        JengaIcon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                    },
+                )
+                JengaDivider()
+                JengaListItem(
+                    headline = stringResource(R.string.settings_send_feedback),
+                    onClick = { sendSupportEmail(context) },
+                )
+            }
+        }
+
+        item {
+            JengaText(
+                text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                style = JengaTheme.typography.bodySmall,
+                color = JengaTheme.colors.textMuted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
 
 @Composable
-fun SettingCard(
-    label: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 8.dp,
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W500)
-            )
+private fun AppLanguage.label(): String = endonym ?: stringResource(R.string.settings_language_system)
 
-            IconButton(
-                onClick = onClick
-            ) {
-                Icon(imageVector = icon, contentDescription = null)
-            }
+@Composable
+private fun LanguageSheet(current: AppLanguage, onPick: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
+    JengaBottomSheet(onDismissRequest = onDismiss) {
+        JengaText(
+            text = stringResource(R.string.settings_language),
+            style = JengaTheme.typography.titleLarge,
+            modifier = Modifier
+                .padding(horizontal = JengaTheme.spacing.md, vertical = JengaTheme.spacing.sm)
+                .semantics { heading() },
+        )
+        AppLanguage.entries.forEach { language ->
+            JengaRadioListItem(
+                headline = language.label(),
+                selected = language == current,
+                onClick = { onPick(language) },
+            )
+        }
+        Spacer(Modifier.navigationBarsPadding().padding(bottom = JengaTheme.spacing.md))
+    }
+}
+
+/** An uppercase label above a card, as in the prototype's Settings screen. */
+@Composable
+private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(JengaTheme.spacing.sm)) {
+        JengaText(
+            text = title.uppercase(),
+            style = JengaTheme.typography.label,
+            color = JengaTheme.colors.textMuted,
+            modifier = Modifier
+                .padding(horizontal = JengaTheme.spacing.xs)
+                .semantics { heading() },
+        )
+        JengaCard(variant = JengaCardVariant.Outlined, contentPadding = PaddingValues()) {
+            content()
         }
     }
 }
 
-fun navigateToPrivacyPolicy(context: Context) {
-    val url =
-        "https://doc-hosting.flycricket.io/status-saver-privacy-policy/5be064ae-5023-4c71-8101-8c7afe18880d/privacy"
-    val urlIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    context.startActivity(urlIntent)
+private val ThemeMode.labelRes: Int
+    get() = when (this) {
+        ThemeMode.System -> R.string.theme_system
+        ThemeMode.Light -> R.string.theme_light
+        ThemeMode.Dark -> R.string.theme_dark
+    }
+
+private fun appsSummary(context: Context, apps: List<WhatsAppApp>): String = when {
+    apps.isEmpty() -> context.getString(R.string.settings_apps_none)
+    apps.size == WhatsAppApp.entries.size -> context.getString(R.string.settings_apps_both)
+    apps.single() == WhatsAppApp.Business -> context.getString(R.string.app_whatsapp_business)
+    else -> context.getString(R.string.app_whatsapp)
 }
 
-fun sendSupportEmail(context: Context) {
-    val emailSend = "mbakabreens@gmail.com"
-    val emailSubject = "Status Saver Support"
+private fun openUrl(context: Context, url: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (_: ActivityNotFoundException) {
+        // No browser installed; nothing useful to do.
+    }
+}
 
-    val intent = Intent(Intent.ACTION_SEND)
-    intent.putExtra(Intent.EXTRA_EMAIL, arrayOf(emailSend))
-    intent.putExtra(Intent.EXTRA_SUBJECT, emailSubject)
-    intent.type = "message/rfc822"
+/**
+ * The Play listing, not the in-app review sheet: Play may silently skip that sheet (quota), which
+ * would make this button look broken. The in-app review is asked for after saves (spec 2.5 R5).
+ */
+private fun openPlayListing(context: Context) {
+    val id = context.packageName
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=$id".toUri()))
+    } catch (_: ActivityNotFoundException) {
+        openUrl(context, "https://play.google.com/store/apps/details?id=$id")
+    }
+}
 
-    context.startActivity(Intent.createChooser(intent, "Choose an Email client :"))
+private fun sendSupportEmail(context: Context) {
+    // Device details help reproduce OEM-specific folder and permission bugs.
+    val details = context.getString(
+        R.string.settings_feedback_body,
+        BuildConfig.VERSION_NAME,
+        "${Build.MANUFACTURER} ${Build.MODEL}",
+        "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+    )
+    val intent = Intent(Intent.ACTION_SENDTO, "mailto:".toUri()).apply {
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
+        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.settings_feedback_subject))
+        putExtra(Intent.EXTRA_TEXT, details)
+    }
+    try {
+        context.startActivity(Intent.createChooser(intent, null))
+    } catch (_: ActivityNotFoundException) {
+        // No email app installed.
+    }
 }
