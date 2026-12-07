@@ -183,4 +183,7 @@
     <string name="settings_notify">Avisar sobre status novos</string>
     <string name="settings_notify_body">Uma notificação com o botão Salvar aparece logo depois de você ver um status.</string>
     <string name="settings_notify_blocked">As notificações deste app estão bloqueadas. Toque para permitir.</string>
+    <string name="notify_watching_title">Pronto para salvar status novos</string>
+    <string name="notify_watching_body">Veja um status no WhatsApp para ter o botão Salvar</string>
+    <string name="notify_action_stop">Parar</string>
 </resources>

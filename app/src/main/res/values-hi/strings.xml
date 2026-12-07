@@ -172,4 +172,7 @@
     <string name="settings_notify">नए स्टेटस की सूचना दें</string>
     <string name="settings_notify_body">स्टेटस देखते ही सेव बटन वाली एक सूचना दिखेगी।</string>
     <string name="settings_notify_blocked">इस ऐप की सूचनाएं बंद हैं। चालू करने के लिए टैप करें।</string>
+    <string name="notify_watching_title">नए स्टेटस सेव करने के लिए तैयार</string>
+    <string name="notify_watching_body">सेव बटन पाने के लिए WhatsApp में कोई स्टेटस देखें</string>
+    <string name="notify_action_stop">रोकें</string>
 </resources>

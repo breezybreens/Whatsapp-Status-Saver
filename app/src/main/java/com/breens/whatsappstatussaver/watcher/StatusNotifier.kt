@@ -108,6 +108,22 @@ class StatusNotifier @Inject constructor(
         return post(id, builder.build())
     }
 
+    /** The live watch's own notification, which Android requires while it runs. */
+    fun watchingNotification(): Notification = baseBuilder(CHANNEL_WATCH, R.drawable.ic_stat_status)
+        .setContentTitle(context.getString(R.string.notify_watching_title))
+        .setContentText(context.getString(R.string.notify_watching_body))
+        .setContentIntent(NotificationIntents.openApp(context, WATCHING_ID, WATCHING_ID, NotificationIntents.TARGET_STATUSES, "open"))
+        .setOngoing(true)
+        .setSilent(true)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
+        .addAction(
+            0,
+            context.getString(R.string.notify_action_stop),
+            NotificationIntents.broadcast(context, NotificationIntents.ACTION_STOP_WATCH, WATCHING_ID) {},
+        )
+        .build()
+
     /** Replaces notification [id] while the save runs. */
     fun savingNotification(): Notification = baseBuilder(CHANNEL_WATCH, R.drawable.ic_stat_status)
         .setContentTitle(context.getString(R.string.notify_saving))
@@ -273,6 +289,9 @@ class StatusNotifier @Inject constructor(
 
         /** Id of the "Saving…" notification a pre-Android 12 expedited save shows. */
         const val SAVING_ID = 1
+
+        /** Id of the live watch's ongoing notification. */
+        const val WATCHING_ID = 2
 
         private const val FIRST_BATCH_ID = 1_000
         private const val THUMBNAIL_PX = 512

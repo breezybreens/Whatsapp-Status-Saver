@@ -203,4 +203,7 @@
     <string name="settings_notify_blocked">Notifications are blocked for this app. Tap to allow them.</string>
     <string name="notify_list_join" translatable="false">%1$s, %2$s</string>
     <string name="notify_body_with_apps" translatable="false">%1$s · %2$s</string>
+    <string name="notify_watching_title">Ready to save new statuses</string>
+    <string name="notify_watching_body">View a status in WhatsApp to get a Save button</string>
+    <string name="notify_action_stop">Stop</string>
 </resources>

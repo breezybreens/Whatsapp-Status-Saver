@@ -14,6 +14,10 @@
     <!-- Android 13+: new-status notifications (spec 2.7). Asked only when the user turns them on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- The live watch for new statuses (spec 2.7 R1): a low-importance foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <!-- Package visibility (Android 11+): detect which WhatsApp apps are installed. -->
     <queries>
         <package android:name="com.whatsapp" />
@@ -55,6 +59,11 @@
         <receiver
             android:name=".watcher.NotificationActionReceiver"
             android:exported="false" />
+
+        <service
+            android:name=".watcher.StatusWatchService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- WorkManager is set up by the Application (Hilt worker factory), not at startup. -->
         <provider

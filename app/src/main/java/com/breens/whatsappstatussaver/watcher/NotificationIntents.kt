@@ -10,6 +10,7 @@ object NotificationIntents {
     const val ACTION_SAVE = "com.breens.whatsappstatussaver.action.SAVE"
     const val ACTION_UNDO = "com.breens.whatsappstatussaver.action.UNDO"
     const val ACTION_SHARED = "com.breens.whatsappstatussaver.action.SHARED"
+    const val ACTION_STOP_WATCH = "com.breens.whatsappstatussaver.action.STOP_WATCH"
 
     const val EXTRA_NOTIFICATION_ID = "notification_id"
     const val EXTRA_STATUSES = "statuses"

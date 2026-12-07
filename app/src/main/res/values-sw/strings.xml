@@ -172,4 +172,7 @@
     <string name="settings_notify">Niarifu kuhusu hali mpya</string>
     <string name="settings_notify_body">Arifa yenye kitufe cha Hifadhi itaonekana mara baada ya kutazama hali.</string>
     <string name="settings_notify_blocked">Arifa za programu hii zimezuiwa. Gusa ili uziruhusu.</string>
+    <string name="notify_watching_title">Tayari kuhifadhi hali mpya</string>
+    <string name="notify_watching_body">Tazama hali kwenye WhatsApp upate kitufe cha Hifadhi</string>
+    <string name="notify_action_stop">Simamisha</string>
 </resources>

@@ -16,6 +16,7 @@ import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.SuperProperties
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import com.breens.whatsappstatussaver.watcher.StatusNotifier
+import com.breens.whatsappstatussaver.watcher.StatusWatchService
 import com.breens.whatsappstatussaver.watcher.StatusWatcher
 import com.breens.whatsappstatussaver.watcher.WatcherScheduler
 import dagger.hilt.android.HiltAndroidApp
@@ -68,15 +69,19 @@ class WhatsappStatusSaver : Application(), SingletonImageLoader.Factory, Configu
             preferences.notifyEnabled().distinctUntilChanged().collect { on ->
                 analytics.setSuperProperties(mapOf(SuperProperties.NOTIFY_ENABLED to on))
                 watcherScheduler.sync(on)
+                if (!on) StatusWatchService.stop(this@WhatsappStatusSaver, reason = "off")
             }
         }
-        // Statuses that appear while the app is open show up in the grid; record them so they
-        // don't trigger a notification once the app is closed.
+        // Statuses already in the folders when the app opens show up in the grid; record them so
+        // they don't trigger a notification later. Not on leaving the app: a status viewed in
+        // WhatsApp right after could be recorded before we notify about it.
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
-                override fun onStart(owner: LifecycleOwner) = recordWithoutNotifying()
-
-                override fun onStop(owner: LifecycleOwner) = recordWithoutNotifying()
+                override fun onStart(owner: LifecycleOwner) {
+                    recordWithoutNotifying()
+                    // The live watch can only be started while the app is on screen.
+                    appScope.launch { if (watcher.isOn()) StatusWatchService.start(this@WhatsappStatusSaver) }
+                }
             },
         )
     }

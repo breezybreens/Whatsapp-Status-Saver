@@ -48,6 +48,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 }
             }
 
+            NotificationIntents.ACTION_STOP_WATCH -> StatusWatchService.stop(context, reason = "user")
+
             NotificationIntents.ACTION_SHARED -> {
                 analytics.track(Events.notificationAction("share"))
                 intent.getStringArrayExtra(NotificationIntents.EXTRA_STATUSES)?.filterNotNull().orEmpty()

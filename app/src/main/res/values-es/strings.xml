@@ -183,4 +183,7 @@
     <string name="settings_notify">Avisarme de estados nuevos</string>
     <string name="settings_notify_body">Aparece una notificación con un botón Guardar justo después de ver un estado.</string>
     <string name="settings_notify_blocked">Las notificaciones de esta app están bloqueadas. Toca para permitirlas.</string>
+    <string name="notify_watching_title">Listo para guardar estados nuevos</string>
+    <string name="notify_watching_body">Mira un estado en WhatsApp para ver el botón Guardar</string>
+    <string name="notify_action_stop">Detener</string>
 </resources>

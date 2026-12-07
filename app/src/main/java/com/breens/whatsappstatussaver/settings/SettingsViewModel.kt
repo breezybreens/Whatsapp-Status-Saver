@@ -1,5 +1,6 @@
 package com.breens.whatsappstatussaver.settings
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breens.whatsappstatussaver.core.access.AccessState
@@ -10,7 +11,9 @@ import com.breens.whatsappstatussaver.core.locale.AppLanguage
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
+import com.breens.whatsappstatussaver.watcher.StatusWatchService
 import com.breens.whatsappstatussaver.watcher.StatusWatcher
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +31,7 @@ class SettingsViewModel @Inject constructor(
     private val statusAccess: StatusAccess,
     private val analytics: AnalyticsTracker,
     private val statusWatcher: StatusWatcher,
+    @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     /** Settings › New statuses (spec 2.7). Only shown when the build has the feature. */
@@ -75,6 +79,7 @@ class SettingsViewModel @Inject constructor(
             statusWatcher.reset()
             if (enabled) statusWatcher.check(source = "settings", notify = false)
             preferencesRepository.setNotifyEnabled(enabled)
+            if (enabled) StatusWatchService.start(context)
         }
     }
 

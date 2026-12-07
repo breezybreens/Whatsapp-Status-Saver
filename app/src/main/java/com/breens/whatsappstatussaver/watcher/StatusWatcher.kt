@@ -62,7 +62,10 @@ class StatusWatcher @Inject constructor(
         val fresh = NewStatuses.find(snapshot, current, ::keyOf).filter { SaveNaming.displayName(it.name) !in saved }
         if (fresh.isEmpty()) return@withLock
         if (notifier.showNew(fresh.map(NotifiedStatus::of))) {
-            analytics.track(Events.notificationShown(count = fresh.size, source = source))
+            // WhatsApp writes the file when the status is viewed, so this approximates detection delay.
+            val newest = fresh.maxOf { it.lastModified }
+            val latency = if (newest > 0) ((System.currentTimeMillis() - newest) / 1000).coerceAtLeast(0) else null
+            analytics.track(Events.notificationShown(count = fresh.size, source = source, latencyS = latency))
         }
     }
 
