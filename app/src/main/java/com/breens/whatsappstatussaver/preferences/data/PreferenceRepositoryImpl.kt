@@ -65,6 +65,15 @@ class PreferenceRepositoryImpl @Inject constructor(
     override suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[PreferencesKeys.THEME_MODE] = mode.key }
     }
+
+    override fun disabledApps(): Flow<Set<WhatsAppApp>> = dataStore.data.map { prefs ->
+        val keys = prefs[PreferencesKeys.DISABLED_APPS].orEmpty()
+        WhatsAppApp.entries.filterTo(mutableSetOf()) { it.analyticsKey in keys }
+    }
+
+    override suspend fun setDisabledApps(apps: Set<WhatsAppApp>) {
+        dataStore.edit { it[PreferencesKeys.DISABLED_APPS] = apps.mapTo(mutableSetOf()) { app -> app.analyticsKey } }
+    }
 }
 
 object PreferencesKeys {
@@ -74,6 +83,7 @@ object PreferencesKeys {
     val ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val SEEN_IDS = stringSetPreferencesKey("seen_ids")
+    val DISABLED_APPS = stringSetPreferencesKey("disabled_apps")
 
     fun treeUri(app: WhatsAppApp) = stringPreferencesKey("tree_uri_${app.analyticsKey}")
 }

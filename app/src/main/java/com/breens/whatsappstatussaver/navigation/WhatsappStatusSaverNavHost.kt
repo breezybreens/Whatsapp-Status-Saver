@@ -8,6 +8,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.breens.whatsappstatussaver.apps.AppsScreen
 import com.breens.whatsappstatussaver.onboarding.OnboardingScreen
 import com.breens.whatsappstatussaver.saved.SavedScreen
 import com.breens.whatsappstatussaver.settings.SettingsScreen
@@ -31,11 +33,21 @@ fun WhatsappStatusSaverNavHost(
         exitTransition = { fadeOut() },
     ) {
         composable<OnboardingRoute> {
-            OnboardingScreen(
-                navigateToStatusScreen = {
-                    navHostController.navigate(StatusesRoute) {
-                        // Back from Statuses should leave the app, not return to onboarding.
-                        popUpTo<OnboardingRoute> { inclusive = true }
+            OnboardingScreen(onGetStarted = { navHostController.navigate(AppsRoute()) })
+        }
+
+        composable<AppsRoute> { entry ->
+            val fromSettings = entry.toRoute<AppsRoute>().fromSettings
+            AppsScreen(
+                onBack = { navHostController.popBackStack() },
+                onDone = {
+                    if (fromSettings) {
+                        navHostController.popBackStack()
+                    } else {
+                        navHostController.navigate(StatusesRoute) {
+                            // Back from Statuses should leave the app, not return to onboarding.
+                            popUpTo<OnboardingRoute> { inclusive = true }
+                        }
                     }
                 },
             )
@@ -57,7 +69,7 @@ fun WhatsappStatusSaverNavHost(
         }
 
         composable<SettingsRoute> {
-            SettingsScreen()
+            SettingsScreen(openApps = { navHostController.navigate(AppsRoute(fromSettings = true)) })
         }
 
         composable<ViewerRoute> {

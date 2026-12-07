@@ -103,6 +103,17 @@
     <string name="settings_send_feedback">Send feedback</string>
     <string name="settings_feedback_subject">Statuses Saver feedback</string>
     <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_storage">WhatsApp &amp; storage</string>
+    <string name="settings_whatsapp_apps">WhatsApp apps</string>
+    <string name="settings_apps_both">WhatsApp + Business</string>
+    <string name="settings_apps_none">None yet</string>
+    <string name="settings_save_to">Save to</string>
+    <string name="settings_save_to_value">Photos: %1$s\nVideos: %2$s</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_usage_data">Share anonymous usage data</string>
+    <string name="settings_usage_data_body">Helps us find bugs and see which features get used. Never includes your photos, videos or contacts.</string>
+    <string name="settings_rate">Rate on Google Play</string>
+    <string name="settings_feedback_body">\n\n—\nApp %1$s · %2$s · Android %3$s</string>
     <string name="settings_version">Version %1$s</string>
     <string name="time_just_now">Just now</string>
 
@@ -110,8 +121,6 @@
     <string name="viewer_kind_photo">Photo</string>
     <string name="viewer_kind_video">Video</string>
     <string name="viewer_position">%1$d of %2$d</string>
-    <string name="app_whatsapp">WhatsApp</string>
-    <string name="app_business">Business</string>
     <string name="viewer_saved">Saved</string>
     <string name="viewer_save">Save</string>
     <string name="viewer_repost">Repost</string>
@@ -120,4 +129,34 @@
     <string name="viewer_mute">Mute</string>
     <string name="viewer_unmute">Unmute</string>
     <string name="viewer_item">Item %1$d</string>
+
+    <!-- App names -->
+    <string name="app_whatsapp">WhatsApp</string>
+    <string name="app_business">Business</string>
+    <string name="app_whatsapp_business">WhatsApp Business</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Keep the statuses you love</string>
+    <string name="onboarding_body">View a status in WhatsApp, then save or share the photo or video here. Everything stays on your phone.</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="apps_title">Which WhatsApp do you use?</string>
+    <string name="apps_body">Android will open the status folder. Tap %1$s, then %2$s. You only do this once per app.</string>
+    <!-- Must match the system folder picker's button labels. -->
+    <string name="apps_use_this_folder">Use this folder</string>
+    <string name="apps_allow_button">Allow</string>
+    <string name="apps_installed">Installed</string>
+    <string name="apps_not_installed">Not installed</string>
+    <string name="apps_access_granted">Installed · access allowed</string>
+    <plurals name="apps_statuses_found">
+        <item quantity="one">Installed · %1$d status found</item>
+        <item quantity="other">Installed · %1$d statuses found</item>
+    </plurals>
+    <string name="apps_allow">Allow folder access</string>
+    <string name="apps_continue">Continue</string>
+    <string name="apps_done">Done</string>
+    <string name="apps_why">Why does the app need this?</string>
+    <string name="apps_why_title">Why folder access?</string>
+    <string name="apps_why_body">Android keeps WhatsApp\'s status folder private. Allowing access once lets the app read the statuses you\'ve already viewed. It can\'t see your chats, and your statuses never leave your phone.</string>
+    <string name="apps_need_one">Allow folder access for at least one app to continue.</string>
+    <string name="action_got_it">Got it</string>
 </resources>

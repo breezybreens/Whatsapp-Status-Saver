@@ -30,6 +30,14 @@ interface PreferencesRepository {
     fun themeMode(): Flow<ThemeMode>
 
     suspend fun setThemeMode(mode: ThemeMode)
+
+    /**
+     * Installed WhatsApp apps the user chose not to read (Settings › WhatsApp apps). We never ask
+     * for their folder. Empty by default, so a newly installed app is picked up.
+     */
+    fun disabledApps(): Flow<Set<WhatsAppApp>>
+
+    suspend fun setDisabledApps(apps: Set<WhatsAppApp>)
 }
 
 /** Settings › Appearance › Theme. [System] follows the phone's dark mode setting. */

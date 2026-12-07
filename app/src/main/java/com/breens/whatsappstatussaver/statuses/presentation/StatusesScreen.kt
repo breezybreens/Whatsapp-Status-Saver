@@ -4,8 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,7 +56,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.breens.whatsappstatussaver.R
-import com.breens.whatsappstatussaver.core.access.AccessRequest
+import com.breens.whatsappstatussaver.core.access.rememberAccessRequester
 import com.breens.whatsappstatussaver.core.design.MediaTile
 import com.breens.whatsappstatussaver.core.design.SelectionBar
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
@@ -101,17 +99,10 @@ fun StatusesScreen(
     val snackbarHostState = rememberJengaSnackbarHostState()
     val state by viewModel.statusesScreenUiState.collectAsStateWithLifecycle()
 
-    // Android 10+: system folder picker, opened on the app's .Statuses folder.
-    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
-        viewModel.sendEvent(StatusesScreenUiEvents.FolderPicked(treeUri))
-    }
-
-    // Android 7–9: storage permission.
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { results ->
-        viewModel.sendEvent(StatusesScreenUiEvents.PermissionsResult(allGranted = results.isNotEmpty() && results.values.all { it }))
-    }
+    val requestAccess = rememberAccessRequester(
+        onFolderPicked = { viewModel.sendEvent(StatusesScreenUiEvents.FolderPicked(it)) },
+        onPermissionsResult = { viewModel.sendEvent(StatusesScreenUiEvents.PermissionsResult(it)) },
+    )
 
     // First show, and every return from WhatsApp (spec 2.1 R6).
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -142,15 +133,7 @@ fun StatusesScreen(
                         viewModel.sendEvent(StatusesScreenUiEvents.UndoSave(effect.savedUris))
                     }
                 }
-                is StatusesScreenEffect.RequestAccess -> when (val request = effect.request) {
-                    is AccessRequest.FolderPicker -> try {
-                        folderPicker.launch(request.initialUri)
-                    } catch (_: ActivityNotFoundException) {
-                        // Some trimmed-down ROMs ship without the system file picker.
-                        viewModel.sendEvent(StatusesScreenUiEvents.FolderPicked(null))
-                    }
-                    is AccessRequest.RuntimePermissions -> permissionLauncher.launch(request.permissions.toTypedArray())
-                }
+                is StatusesScreenEffect.RequestAccess -> requestAccess(effect.request)
                 is StatusesScreenEffect.StartShare -> context.startActivity(effect.intent)
                 is StatusesScreenEffect.OpenViewer -> currentOpenViewer(effect.index)
             }

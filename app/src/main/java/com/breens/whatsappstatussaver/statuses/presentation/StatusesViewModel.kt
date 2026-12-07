@@ -35,6 +35,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -117,7 +118,9 @@ class StatusesViewModel @Inject constructor(
             _statusesScreenUiState.update { it.copy(isRefreshing = pull) }
             val started = SystemClock.elapsedRealtime()
 
-            val states = WhatsAppApp.entries.map { statusAccess.check(it) }
+            // Apps switched off in Settings › WhatsApp apps are neither read nor asked about.
+            val disabled = preferences.disabledApps().first()
+            val states = WhatsAppApp.entries.filter { it !in disabled }.map { statusAccess.check(it) }
             val granted = states.filterIsInstance<AccessState.Granted>()
 
             val items = mutableListOf<StatusItem>()
