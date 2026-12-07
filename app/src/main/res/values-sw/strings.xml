@@ -133,4 +133,43 @@
     <string name="action_got_it">Nimeelewa</string>
     <string name="viewer_show_controls">Onyesha vidhibiti</string>
     <string name="viewer_hide_controls">Ficha vidhibiti</string>
+
+    <!-- New-status notifications (spec 2.7). Draft: needs native review. -->
+    <string name="notify_channel_new">Hali mpya</string>
+    <string name="notify_channel_new_body">Kitufe cha Hifadhi mara baada ya kutazama hali kwenye WhatsApp</string>
+    <string name="notify_channel_watch">Shughuli za chinichini</string>
+    <string name="notify_new_one">Hali mpya imetazamwa</string>
+    <string name="notify_new_photo_body">Picha kutoka %1$s · gusa Hifadhi uiweke</string>
+    <string name="notify_new_video_body">Video kutoka %1$s · gusa Hifadhi uiweke</string>
+    <plurals name="notify_new_many">
+        <item quantity="one">Hali %1$d mpya</item>
+        <item quantity="other">Hali %1$d mpya</item>
+    </plurals>
+    <plurals name="notify_photos">
+        <item quantity="one">Picha %1$d</item>
+        <item quantity="other">Picha %1$d</item>
+    </plurals>
+    <plurals name="notify_videos">
+        <item quantity="one">Video %1$d</item>
+        <item quantity="other">Video %1$d</item>
+    </plurals>
+    <string name="notify_action_save">Hifadhi</string>
+    <string name="notify_action_save_all">Hifadhi zote</string>
+    <string name="notify_action_share">Shiriki</string>
+    <string name="notify_action_open">Fungua</string>
+    <string name="notify_action_view">Tazama</string>
+    <string name="notify_action_undo">Tendua</string>
+    <string name="notify_saving">Inahifadhi…</string>
+    <string name="notify_saved_one">Imehifadhiwa kwenye Matunzio</string>
+    <plurals name="notify_saved_many">
+        <item quantity="one">%1$d imehifadhiwa kwenye Matunzio</item>
+        <item quantity="other">%1$d zimehifadhiwa kwenye Matunzio</item>
+    </plurals>
+    <string name="notify_already_saved">Tayari iko kwenye Matunzio yako</string>
+    <string name="notify_save_failed">Imeshindwa kuhifadhi</string>
+    <string name="notify_save_failed_body">Fungua programu ujaribu tena</string>
+    <string name="settings_new_statuses">Hali mpya</string>
+    <string name="settings_notify">Niarifu kuhusu hali mpya</string>
+    <string name="settings_notify_body">Arifa yenye kitufe cha Hifadhi itaonekana mara baada ya kutazama hali.</string>
+    <string name="settings_notify_blocked">Arifa za programu hii zimezuiwa. Gusa ili uziruhusu.</string>
 </resources>

@@ -1,14 +1,23 @@
 package com.breens.whatsappstatussaver.settings
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
@@ -18,10 +27,9 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,6 +37,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -44,8 +55,8 @@ import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
 import io.github.joelkanyi.jenga.component.card.JengaCard
 import io.github.joelkanyi.jenga.component.card.JengaCardVariant
 import io.github.joelkanyi.jenga.component.divider.JengaDivider
-import io.github.joelkanyi.jenga.component.icon.JengaIcon
 import io.github.joelkanyi.jenga.component.feedback.JengaBottomSheet
+import io.github.joelkanyi.jenga.component.icon.JengaIcon
 import io.github.joelkanyi.jenga.component.list.JengaListItem
 import io.github.joelkanyi.jenga.component.list.JengaRadioListItem
 import io.github.joelkanyi.jenga.component.selection.JengaToggle
@@ -65,6 +76,7 @@ fun SettingsScreen(
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val analyticsEnabled by viewModel.analyticsEnabled.collectAsStateWithLifecycle()
     val readApps by viewModel.readApps.collectAsStateWithLifecycle()
+    val notifyEnabled by viewModel.notifyEnabled.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshApps() }
 
     val context = LocalContext.current
@@ -113,6 +125,14 @@ fun SettingsScreen(
                         onSelect = { viewModel.setThemeMode(modes[it]) },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+            }
+        }
+
+        if (BuildConfig.FEATURE_STATUS_WATCHER) {
+            item {
+                SettingsGroup(title = stringResource(R.string.settings_new_statuses)) {
+                    NotifyRow(enabled = notifyEnabled, onChange = viewModel::setNotifyEnabled)
                 }
             }
         }
@@ -201,6 +221,72 @@ fun SettingsScreen(
             )
         }
     }
+}
+
+/**
+ * "Notify me about new statuses". The switch shows whether notifications will actually appear:
+ * it reads off while Android blocks them, even if the user turned the setting on.
+ */
+@Composable
+private fun NotifyRow(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    var allowed by remember { mutableStateOf(notificationsAllowed(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = notificationsAllowed(context) }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        allowed = notificationsAllowed(context)
+        when {
+            granted -> onChange(true)
+            // Denied for good: the system won't ask again, so send the user to the app's settings.
+            activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS) ->
+                openNotificationSettings(context)
+        }
+    }
+
+    val checked = enabled && allowed
+    JengaListItem(
+        headline = stringResource(R.string.settings_notify),
+        supporting = stringResource(
+            if (enabled && !allowed) R.string.settings_notify_blocked else R.string.settings_notify_body,
+        ),
+        supportingMaxLines = 3,
+        modifier = Modifier.toggleable(
+            value = checked,
+            role = Role.Switch,
+            onValueChange = { on ->
+                when {
+                    !on -> onChange(false)
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                        PackageManager.PERMISSION_GRANTED ->
+                        permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    !allowed -> {
+                        onChange(true)
+                        openNotificationSettings(context)
+                    }
+                    else -> onChange(true)
+                }
+            },
+        ),
+        trailingContent = { JengaToggle(checked = checked, onCheckedChange = null) },
+    )
+}
+
+private fun notificationsAllowed(context: Context): Boolean {
+    val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    return permitted && NotificationManagerCompat.from(context).areNotificationsEnabled()
+}
+
+private fun openNotificationSettings(context: Context) {
+    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    }
+    runCatching { context.startActivity(intent) }
 }
 
 @Composable

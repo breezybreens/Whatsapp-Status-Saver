@@ -140,4 +140,47 @@
     <string name="action_got_it">Entendido</string>
     <string name="viewer_show_controls">Mostrar controles</string>
     <string name="viewer_hide_controls">Ocultar controles</string>
+
+    <!-- New-status notifications (spec 2.7). Draft: needs native review. -->
+    <string name="notify_channel_new">Estados nuevos</string>
+    <string name="notify_channel_new_body">Un botón Guardar justo después de ver un estado en WhatsApp</string>
+    <string name="notify_channel_watch">Actividad en segundo plano</string>
+    <string name="notify_new_one">Estado nuevo visto</string>
+    <string name="notify_new_photo_body">Foto de %1$s · toca Guardar para conservarla</string>
+    <string name="notify_new_video_body">Video de %1$s · toca Guardar para conservarlo</string>
+    <plurals name="notify_new_many">
+        <item quantity="one">%1$d estado nuevo</item>
+        <item quantity="many">%1$d estados nuevos</item>
+        <item quantity="other">%1$d estados nuevos</item>
+    </plurals>
+    <plurals name="notify_photos">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="many">%1$d fotos</item>
+        <item quantity="other">%1$d fotos</item>
+    </plurals>
+    <plurals name="notify_videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="many">%1$d videos</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <string name="notify_action_save">Guardar</string>
+    <string name="notify_action_save_all">Guardar todo</string>
+    <string name="notify_action_share">Compartir</string>
+    <string name="notify_action_open">Abrir</string>
+    <string name="notify_action_view">Ver</string>
+    <string name="notify_action_undo">Deshacer</string>
+    <string name="notify_saving">Guardando…</string>
+    <string name="notify_saved_one">Guardado en la Galería</string>
+    <plurals name="notify_saved_many">
+        <item quantity="one">%1$d guardado en la Galería</item>
+        <item quantity="many">%1$d guardados en la Galería</item>
+        <item quantity="other">%1$d guardados en la Galería</item>
+    </plurals>
+    <string name="notify_already_saved">Ya está en tu Galería</string>
+    <string name="notify_save_failed">No se pudo guardar</string>
+    <string name="notify_save_failed_body">Abre la app para intentarlo de nuevo</string>
+    <string name="settings_new_statuses">Estados nuevos</string>
+    <string name="settings_notify">Avisarme de estados nuevos</string>
+    <string name="settings_notify_body">Aparece una notificación con un botón Guardar justo después de ver un estado.</string>
+    <string name="settings_notify_blocked">Las notificaciones de esta app están bloqueadas. Toca para permitirlas.</string>
 </resources>

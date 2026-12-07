@@ -58,6 +58,13 @@ object Events {
     fun multiselectUsed(action: String, count: Int) =
         event("multiselect_used", "action" to action, "count" to count)
 
+    /** [source] is what found the statuses: worker (periodic check) or observer (live watch). */
+    fun notificationShown(count: Int, source: String) =
+        event("notification_shown", "count" to count, "source" to source)
+
+    /** [action] is save, save_all, share, open, view or undo. */
+    fun notificationAction(action: String) = event("notification_action", "action" to action)
+
     fun settingChanged(setting: String, value: Any) =
         event("setting_changed", "setting" to setting, "value" to value)
 
@@ -73,4 +80,5 @@ object SuperProperties {
     const val ANDROID_API = "android_api"
     const val SOURCES = "sources"
     const val THEME = "theme"
+    const val NOTIFY_ENABLED = "notify_enabled"
 }

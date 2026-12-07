@@ -162,4 +162,45 @@
     <string name="apps_why_body">Android keeps WhatsApp\'s status folder private. Allowing access once lets the app read the statuses you\'ve already viewed. It can\'t see your chats, and your statuses never leave your phone.</string>
     <string name="apps_need_one">Allow folder access for at least one app to continue.</string>
     <string name="action_got_it">Got it</string>
+
+    <!-- New-status notifications (spec 2.7) -->
+    <string name="notify_channel_new">New statuses</string>
+    <string name="notify_channel_new_body">A Save button right after you view a status in WhatsApp</string>
+    <string name="notify_channel_watch">Background activity</string>
+    <string name="notify_new_one">New status viewed</string>
+    <string name="notify_new_photo_body">Photo from %1$s · tap Save to keep it</string>
+    <string name="notify_new_video_body">Video from %1$s · tap Save to keep it</string>
+    <plurals name="notify_new_many">
+        <item quantity="one">%1$d new status</item>
+        <item quantity="other">%1$d new statuses</item>
+    </plurals>
+    <plurals name="notify_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="notify_videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <string name="notify_action_save">Save</string>
+    <string name="notify_action_save_all">Save all</string>
+    <string name="notify_action_share">Share</string>
+    <string name="notify_action_open">Open</string>
+    <string name="notify_action_view">View</string>
+    <string name="notify_action_undo">Undo</string>
+    <string name="notify_saving">Saving…</string>
+    <string name="notify_saved_one">Saved to Gallery</string>
+    <plurals name="notify_saved_many">
+        <item quantity="one">%1$d saved to Gallery</item>
+        <item quantity="other">%1$d saved to Gallery</item>
+    </plurals>
+    <string name="notify_already_saved">Already in your Gallery</string>
+    <string name="notify_save_failed">Couldn\'t save</string>
+    <string name="notify_save_failed_body">Open the app to try again</string>
+    <string name="settings_new_statuses">New statuses</string>
+    <string name="settings_notify">Notify me about new statuses</string>
+    <string name="settings_notify_body">A notification with a Save button appears right after you view a status.</string>
+    <string name="settings_notify_blocked">Notifications are blocked for this app. Tap to allow them.</string>
+    <string name="notify_list_join" translatable="false">%1$s, %2$s</string>
+    <string name="notify_body_with_apps" translatable="false">%1$s · %2$s</string>
 </resources>
