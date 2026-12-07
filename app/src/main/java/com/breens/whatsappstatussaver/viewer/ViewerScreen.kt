@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -124,6 +125,8 @@ fun ViewerScreen(onClose: () -> Unit, viewModel: ViewerViewModel = hiltViewModel
 private fun Viewer(onClose: () -> Unit, viewModel: ViewerViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // Resources from LocalResources, so a language change recomposes with the new strings.
+    val resources = LocalResources.current
     val currentOnClose by rememberUpdatedState(onClose)
     val snackbarHostState = rememberJengaSnackbarHostState()
     val scope = rememberCoroutineScope()
@@ -137,14 +140,14 @@ private fun Viewer(onClose: () -> Unit, viewModel: ViewerViewModel) {
                 } catch (_: ActivityNotFoundException) {
                     launch {
                         snackbarHostState.showSnackbar(
-                            message = context.getString(R.string.statuses_empty_missing_title),
+                            message = resources.getString(R.string.statuses_empty_missing_title),
                             tone = JengaSnackbarTone.Error,
                         )
                     }
                 }
                 is ViewerEffect.Message -> launch {
                     snackbarHostState.showSnackbar(
-                        message = effect.text.asString(context.resources),
+                        message = effect.text.asString(resources),
                         tone = if (effect.isError) JengaSnackbarTone.Error else JengaSnackbarTone.Success,
                     )
                 }
@@ -310,7 +313,7 @@ private fun SystemBars(chromeVisible: Boolean) {
 
 @Composable
 private fun ViewerHeader(state: ViewerUiState, current: ViewerItem, onClose: () -> Unit) {
-    val ago = timeAgo(LocalContext.current.resources, current.lastModified, System.currentTimeMillis())
+    val ago = timeAgo(LocalResources.current, current.lastModified, System.currentTimeMillis())
     val kind = stringResource(if (current.isVideo) R.string.viewer_kind_video else R.string.viewer_kind_photo)
     val details = listOfNotNull(
         stringResource(R.string.viewer_position, state.page + 1, state.items.size),

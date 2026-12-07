@@ -28,7 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -66,7 +66,7 @@ fun AppsScreen(
     viewModel: AppsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbarHostState = rememberJengaSnackbarHostState()
     val currentOnDone by rememberUpdatedState(onDone)
     val requestAccess = rememberAccessRequester(
@@ -80,7 +80,7 @@ fun AppsScreen(
                 is AppsEffect.RequestAccess -> requestAccess(effect.request)
                 is AppsEffect.Message -> launch {
                     snackbarHostState.showSnackbar(
-                        message = effect.text.asString(context.resources),
+                        message = effect.text.asString(resources),
                         tone = JengaSnackbarTone.Error,
                     )
                 }

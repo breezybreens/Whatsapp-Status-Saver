@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -69,7 +70,7 @@ fun MediaTile(
         if (isVideo) value = VideoDurations.durationMs(context, uri, lastModified)
     }
 
-    val ago = timeAgo(LocalContext.current.resources, lastModified, now)
+    val ago = timeAgo(LocalResources.current, lastModified, now)
     var description = stringResource(if (isVideo) R.string.tile_video else R.string.tile_photo, ago)
     if (isSaved) description = stringResource(R.string.tile_saved, description)
     if (isNew) description = stringResource(R.string.tile_new, description)
