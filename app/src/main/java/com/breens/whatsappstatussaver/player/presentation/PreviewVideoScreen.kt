@@ -50,7 +50,7 @@ fun PreviewVideoScreen(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.smallTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Black,
                     navigationIconContentColor = Color.White
                 )
