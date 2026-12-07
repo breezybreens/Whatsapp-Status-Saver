@@ -1,42 +1,36 @@
 package com.breens.whatsappstatussaver.di
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import com.breens.whatsappstatussaver.statuses.data.GetStatusesRepositoryImpl
+import com.breens.whatsappstatussaver.core.access.StatusAccess
+import com.breens.whatsappstatussaver.core.access.StatusAccessImpl
+import com.breens.whatsappstatussaver.core.save.SaveRepository
+import com.breens.whatsappstatussaver.core.save.SaveRepositoryImpl
+import com.breens.whatsappstatussaver.core.statuses.StatusRepository
+import com.breens.whatsappstatussaver.core.statuses.StatusRepositoryImpl
 import com.breens.whatsappstatussaver.preferences.data.PreferenceRepositoryImpl
-import com.breens.whatsappstatussaver.statuses.domain.GetStatusesRepository
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
-import com.breens.whatsappstatussaver.save.data.SaveImagesRepositoryImpl
-import com.breens.whatsappstatussaver.save.domain.SaveImagesRepository
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object RepositoryModule {
+abstract class RepositoryModule {
 
-    @Provides
+    @Binds
     @Singleton
-    fun providesPreferencesRepository(
-        dataStore: DataStore<Preferences>,
-    ): PreferencesRepository {
-        return PreferenceRepositoryImpl(dataStore = dataStore)
-    }
+    abstract fun bindPreferencesRepository(impl: PreferenceRepositoryImpl): PreferencesRepository
 
-    @Provides
+    @Binds
     @Singleton
-    fun providesImagesRepository(@ApplicationContext context: Context): GetStatusesRepository {
-        return GetStatusesRepositoryImpl(context = context)
-    }
+    abstract fun bindStatusAccess(impl: StatusAccessImpl): StatusAccess
 
-    @Provides
+    @Binds
     @Singleton
-    fun providesSaveImagesRepository(@ApplicationContext context: Context): SaveImagesRepository {
-        return SaveImagesRepositoryImpl(context = context)
-    }
+    abstract fun bindStatusRepository(impl: StatusRepositoryImpl): StatusRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSaveRepository(impl: SaveRepositoryImpl): SaveRepository
 }

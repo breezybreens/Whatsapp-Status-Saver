@@ -1,6 +1,5 @@
 package com.breens.whatsappstatussaver.statuses.presentation.components
 
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,41 +29,36 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.breens.whatsappstatussaver.statuses.domain.Media
+import com.breens.whatsappstatussaver.core.model.StatusItem
 
 @Composable
 fun StatusesGrid(
-    media: List<Media>,
-    saveMediaFile: (Media) -> Unit,
-    shareMediaFile: (Media) -> Unit,
-    onImageClicked: (Uri) -> Unit,
-    onVideoClicked: (Uri?) -> Unit,
+    media: List<StatusItem>,
+    saveMediaFile: (StatusItem) -> Unit,
+    shareMediaFile: (StatusItem) -> Unit,
+    openItem: (StatusItem) -> Unit,
 ) {
     LazyVerticalGrid(
         modifier = Modifier.padding(16.dp),
         columns = GridCells.Fixed(2)
     ) {
-        items(media) { mediaFile ->
+        items(media, key = { it.uri.toString() }) { mediaFile ->
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .padding(4.dp)
-                    .clickable {
-                        if (mediaFile.isVideo) {
-                            onVideoClicked(mediaFile.videoUri)
-                        } else {
-                            mediaFile.thumbnailUri?.let { onImageClicked(it) }
-                        }
-                    },
+                    .clickable { openItem(mediaFile) },
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.Black),
                 elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     AsyncImage(
-                        model = mediaFile.thumbnailUri,
-                        contentDescription = null,
+                        // Coil's VideoFrameDecoder (registered in the Application) draws video thumbnails.
+                        model = mediaFile.uri,
+                        contentDescription = if (mediaFile.isVideo) "Video status" else "Photo status",
+                        modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                     )
                     Box(modifier = Modifier.align(Alignment.TopEnd)) {
@@ -84,7 +78,7 @@ fun StatusesGrid(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Download,
-                                    contentDescription = null,
+                                    contentDescription = "Save",
                                     modifier = Modifier.size(20.dp),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                 )
@@ -102,7 +96,7 @@ fun StatusesGrid(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Share,
-                                    contentDescription = null,
+                                    contentDescription = "Share",
                                     modifier = Modifier.size(20.dp),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                 )

@@ -1,16 +1,14 @@
 package com.breens.whatsappstatussaver.statuses.presentation
 
-import android.app.Activity
-import android.content.Intent
+import android.content.ActivityNotFoundException
 import android.net.Uri
-import android.os.Build
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -35,122 +33,54 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.breens.whatsappstatussaver.mediafilepermission.checkIfMediaFolderAccessible
-import com.breens.whatsappstatussaver.mediafilepermission.getMediaFolder
-import com.breens.whatsappstatussaver.mediafilepermission.mediaFolderIntent
-import com.breens.whatsappstatussaver.share.shareImage
-import com.breens.whatsappstatussaver.share.shareVideo
+import com.breens.whatsappstatussaver.core.access.AccessRequest
 import com.breens.whatsappstatussaver.statuses.presentation.components.EmptyComponent
 import com.breens.whatsappstatussaver.statuses.presentation.components.FulImageDialog
 import com.breens.whatsappstatussaver.statuses.presentation.components.HelpInstructionsDialog
 import com.breens.whatsappstatussaver.statuses.presentation.components.LoadingAnimation
 import com.breens.whatsappstatussaver.statuses.presentation.components.StatusesGrid
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun StatusesScreen(
     viewModel: StatusesViewModel,
-    playVideo: (Uri?) -> Unit,
-    savedUri: Uri?,
+    playVideo: (Uri) -> Unit,
 ) {
-    val analytics = viewModel.analytics()
     val context = LocalContext.current
     val snackBarHostState = remember { SnackbarHostState() }
 
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val intent: Intent? = result.data
-            if (intent != null) {
-                context.contentResolver.takePersistableUriPermission(intent.data!!, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                viewModel.sendEvent(
-                    event = StatusesScreenUiEvents.GetStatusImages(
-                        uri = intent.data,
-                        fromNormalStorage = false,
-                    )
-                )
-            }
-        }
+    // Android 10+: system folder picker, opened on the app's .Statuses folder.
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
+        viewModel.sendEvent(StatusesScreenUiEvents.FolderPicked(treeUri))
     }
 
-    val mediaPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions(),
-    ) { isGranted ->
-        if (isGranted.all { it.value }) {
-            viewModel.sendEvent(
-                event = StatusesScreenUiEvents.GetStatusImages(
-                    uri = null,
-                    fromNormalStorage = true
-                )
-            )
-        } else {
-            viewModel.sendEvent(
-                event = StatusesScreenUiEvents.ShowSnackBar(
-                    message = "Permission denied"
-                )
-            )
-        }
+    // Android 7–9: storage permission.
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { results ->
+        viewModel.sendEvent(StatusesScreenUiEvents.PermissionsResult(allGranted = results.isNotEmpty() && results.values.all { it }))
     }
 
-    LaunchedEffect(key1 = Unit) {
-        Log.e("SAVED_URI", "$savedUri")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val mediaDocumentFile = context.getMediaFolder()
-            if (checkIfMediaFolderAccessible(mediaDocumentFile!!)) {
-                viewModel.sendEvent(
-                    event = StatusesScreenUiEvents.GetStatusImages(
-                        uri = mediaDocumentFile.uri,
-                        fromNormalStorage = false
-                    )
-                )
-            } else {
-                val intent = context.mediaFolderIntent(mediaDocumentFile)
-                launcher.launch(intent)
-            }
-        } else {
-            mediaPermissionLauncher.launch(
-                arrayOf(
-                    android.Manifest.permission.READ_MEDIA_IMAGES,
-                    android.Manifest.permission.READ_MEDIA_VIDEO,
-                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE
-                )
-            )
-        }
-
-        viewModel.eventFlow.collectLatest { event ->
-            when (event) {
-                is StatusesScreenUiEvents.ShowSnackBar -> {
-                    snackBarHostState.showSnackbar(event.message)
+    LaunchedEffect(Unit) {
+        viewModel.sendEvent(StatusesScreenUiEvents.Refresh)
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                // showSnackbar suspends until dismissed; don't let it hold up later effects.
+                is StatusesScreenEffect.ShowSnackBar -> launch {
+                    snackBarHostState.currentSnackbarData?.dismiss()
+                    snackBarHostState.showSnackbar(effect.message)
                 }
-
-                is StatusesScreenUiEvents.GetStatusImages -> {
-                    analytics.logEvent("get_status_images", null)
-                }
-
-                is StatusesScreenUiEvents.SaveMediaFile -> {
-                    analytics.logEvent("save_image", null)
-                }
-
-                is StatusesScreenUiEvents.ChangeTab -> {
-                    analytics.logEvent("change_tab", null)
-                }
-
-                is StatusesScreenUiEvents.ShareMediaFile -> {
-                    if (event.mediaFile.isVideo) {
-                        context.shareVideo(videoUri = event.mediaFile.videoUri)
-                    } else {
-                        context.shareImage(imageUri = event.mediaFile.thumbnailUri)
+                is StatusesScreenEffect.RequestAccess -> when (val request = effect.request) {
+                    is AccessRequest.FolderPicker -> try {
+                        folderPicker.launch(request.initialUri)
+                    } catch (_: ActivityNotFoundException) {
+                        // Some trimmed-down ROMs ship without the system file picker.
+                        viewModel.sendEvent(StatusesScreenUiEvents.FolderPicked(null))
                     }
+                    is AccessRequest.RuntimePermissions -> permissionLauncher.launch(request.permissions.toTypedArray())
                 }
-
-                is StatusesScreenUiEvents.PlayVideo -> {
-                    analytics.logEvent("play_video", null)
-                    playVideo(event.videoUri)
-                }
-
-                else -> {}
+                is StatusesScreenEffect.StartShare -> context.startActivity(effect.intent)
+                is StatusesScreenEffect.PlayVideo -> playVideo(effect.videoUri)
             }
         }
     }
@@ -204,26 +134,13 @@ private fun StatusesScreenContent(
         if (statusesScreenUiState.showFullImageDialog) {
             FulImageDialog(
                 imageUri = statusesScreenUiState.imageUriClicked,
-                closeDialog = {
-                    sendEvent(
-                        StatusesScreenUiEvents.ShowFullImageDialog(
-                            show = false,
-                            imageUri = null
-                        )
-                    )
-                }
+                closeDialog = { sendEvent(StatusesScreenUiEvents.CloseFullImage) },
             )
         }
 
         if (statusesScreenUiState.helpInstructionsIsDialogOpen) {
             HelpInstructionsDialog(
-                closeDialog = {
-                    sendEvent(
-                        StatusesScreenUiEvents.ShowHelpInstructions(
-                            show = false
-                        )
-                    )
-                }
+                closeDialog = { sendEvent(StatusesScreenUiEvents.ShowHelpInstructions(show = false)) },
             )
         }
 
@@ -231,19 +148,15 @@ private fun StatusesScreenContent(
             LoadingAnimation()
         }
 
-        if (!statusesScreenUiState.isLoading && statusesScreenUiState.media.isEmpty()) {
+        if (!statusesScreenUiState.isLoading && statusesScreenUiState.items.isEmpty()) {
             EmptyComponent(
-                showHelpInstructions = {
-                    sendEvent(
-                        StatusesScreenUiEvents.ShowHelpInstructions(
-                            show = true
-                        )
-                    )
-                }
+                reason = statusesScreenUiState.emptyReason,
+                allowAccess = { sendEvent(StatusesScreenUiEvents.RetryAccess) },
+                showHelpInstructions = { sendEvent(StatusesScreenUiEvents.ShowHelpInstructions(show = true)) },
             )
         }
 
-        if (!statusesScreenUiState.isLoading && statusesScreenUiState.media.isNotEmpty()) {
+        if (!statusesScreenUiState.isLoading && statusesScreenUiState.items.isNotEmpty()) {
             Column(
                 modifier = Modifier.padding(paddingValues),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -253,13 +166,7 @@ private fun StatusesScreenContent(
                         Tab(
                             modifier = Modifier.padding(14.dp),
                             selected = statusesScreenUiState.selectedTab == tabItem.index,
-                            onClick = {
-                                sendEvent(
-                                    StatusesScreenUiEvents.ChangeTab(
-                                        tab = tabItem.index
-                                    )
-                                )
-                            }
+                            onClick = { sendEvent(StatusesScreenUiEvents.ChangeTab(tab = tabItem.index)) },
                         ) {
                             Text(
                                 text = tabItem.title,
@@ -269,38 +176,21 @@ private fun StatusesScreenContent(
                     }
                 }
 
-                StatusesGrid(
-                    media = statusesScreenUiState.media,
-                    saveMediaFile = { mediaFile ->
-                        sendEvent(
-                            StatusesScreenUiEvents.SaveMediaFile(
-                                mediaFile = mediaFile
-                            )
-                        )
-                    },
-                    shareMediaFile = { mediaFile ->
-                        sendEvent(
-                            StatusesScreenUiEvents.ShareMediaFile(
-                                mediaFile = mediaFile
-                            )
-                        )
-                    },
-                    onImageClicked = {
-                        sendEvent(
-                            StatusesScreenUiEvents.ShowFullImageDialog(
-                                show = true,
-                                imageUri = it
-                            )
-                        )
-                    },
-                    onVideoClicked = {
-                        sendEvent(
-                            StatusesScreenUiEvents.PlayVideo(
-                                videoUri = it
-                            )
+                if (statusesScreenUiState.media.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = if (statusesScreenUiState.selectedTab == 0) "No photo statuses yet" else "No video statuses yet",
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                )
+                } else {
+                    StatusesGrid(
+                        media = statusesScreenUiState.media,
+                        saveMediaFile = { sendEvent(StatusesScreenUiEvents.SaveMediaFile(it)) },
+                        shareMediaFile = { sendEvent(StatusesScreenUiEvents.ShareMediaFile(it)) },
+                        openItem = { sendEvent(StatusesScreenUiEvents.OpenItem(it)) },
+                    )
+                }
             }
         }
     }

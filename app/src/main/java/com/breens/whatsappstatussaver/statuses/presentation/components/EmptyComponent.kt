@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.HideImage
@@ -13,18 +14,28 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.breens.whatsappstatussaver.statuses.presentation.EmptyReason
 
 @Composable
 fun EmptyComponent(
+    reason: EmptyReason,
+    allowAccess: () -> Unit,
     showHelpInstructions: () -> Unit,
 ) {
+    val message = when (reason) {
+        EmptyReason.NoStatusesYet -> "No statuses yet. Open a status in WhatsApp, then come back here to save it."
+        EmptyReason.NeedsAccess -> "Allow access to WhatsApp's status folder to see the statuses you've viewed."
+        EmptyReason.WhatsAppNotInstalled -> "WhatsApp or WhatsApp Business needs to be installed to save statuses."
+    }
+
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -34,25 +45,23 @@ fun EmptyComponent(
             Icon(
                 imageVector = Icons.Filled.HideImage,
                 contentDescription = null,
-                modifier = Modifier.size(60.dp)
+                modifier = Modifier.size(60.dp),
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Nothing found, please give permission to access files to Whatsapp Statuses.",
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    textAlign = TextAlign.Center,
-                ),
+                text = message,
+                style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center),
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Button(onClick = {
-                showHelpInstructions()
-            }) {
-                Text(text = "Help")
+            if (reason == EmptyReason.NeedsAccess) {
+                Button(onClick = allowAccess) { Text(text = "Allow access") }
             }
+
+            TextButton(onClick = showHelpInstructions) { Text(text = "Help") }
         }
     }
 }

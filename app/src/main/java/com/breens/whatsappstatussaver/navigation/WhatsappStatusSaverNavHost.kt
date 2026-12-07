@@ -1,13 +1,9 @@
 package com.breens.whatsappstatussaver.navigation
 
 import android.net.Uri
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -22,19 +18,12 @@ import com.breens.whatsappstatussaver.statuses.presentation.StatusesScreen
 import com.breens.whatsappstatussaver.statuses.presentation.StatusesViewModel
 import com.google.gson.Gson
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun WhatsappStatusSaverNavHost(
     navHostController: NavHostController,
     startDestination: String,
     statusesViewModel: StatusesViewModel = hiltViewModel(),
 ) {
-    LaunchedEffect(key1 = Unit) {
-        statusesViewModel.getSavedUri()
-    }
-
-    val savedUri = statusesViewModel.statusesScreenUiState.collectAsState().value.uri
-
     NavHost(
         navController = navHostController,
         startDestination = startDestination,
@@ -54,7 +43,6 @@ fun WhatsappStatusSaverNavHost(
         composable(route = Screen.StatusesScreen.route) {
             StatusesScreen(
                 viewModel = statusesViewModel,
-                savedUri = savedUri,
                 playVideo = {
                     val video = Video(videoUri = it.toString())
                     val json = Uri.encode(Gson().toJson(video))
@@ -68,9 +56,10 @@ fun WhatsappStatusSaverNavHost(
         composable(route = Screen.OnboardingScreen.route) {
             OnboardingScreen(
                 navigateToStatusScreen = {
-                    navHostController.navigate(
-                        route = Screen.StatusesScreen.route,
-                    )
+                    navHostController.navigate(route = Screen.StatusesScreen.route) {
+                        // Back from Statuses should leave the app, not return to onboarding.
+                        popUpTo(Screen.OnboardingScreen.route) { inclusive = true }
+                    }
                 },
             )
         }

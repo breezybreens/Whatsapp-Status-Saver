@@ -1,11 +1,9 @@
 package com.breens.whatsappstatussaver.navigation
 
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -34,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.breens.whatsappstatussaver.onboarding.DownloadingOnboardingScreenViewModel
@@ -47,20 +43,18 @@ class MainActivity : ComponentActivity() {
     private val downloadingOnboardingScreenViewModel: DownloadingOnboardingScreenViewModel by viewModels()
 
     @OptIn(ExperimentalMaterial3Api::class)
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must run before super.onCreate() (required since core-splashscreen 1.2).
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splashScreen.setKeepOnScreenCondition { downloadingOnboardingScreenViewModel.startDestination.value == null }
+        if (savedInstanceState == null) downloadingOnboardingScreenViewModel.trackAppOpened()
         setContent {
-            LaunchedEffect(key1 = true) {
-                downloadingOnboardingScreenViewModel.getIsOnboardingCompleted()
-            }
+            val startDestination =
+                downloadingOnboardingScreenViewModel.startDestination.collectAsState().value ?: return@setContent
 
             val navHostController = rememberNavController()
             val items = listOf(Screen.StatusesScreen, Screen.SettingsScreen)
-            val isOnBoardingCompleted =
-                downloadingOnboardingScreenViewModel.isOnBoardingCompletedState.collectAsState().value
 
             WhatsappStatusSaverTheme {
                 val navBackStackEntry by navHostController.currentBackStackEntryAsState()
@@ -125,25 +119,13 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { paddingValues ->
                     Box(modifier = Modifier.padding(paddingValues)) {
-                        WhatsappStatusSaverApp(
-                            isOnBoardingCompleted = isOnBoardingCompleted,
-                            navHostController = navHostController
+                        WhatsappStatusSaverNavHost(
+                            navHostController = navHostController,
+                            startDestination = startDestination,
                         )
                     }
                 }
             }
         }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    @Composable
-    fun WhatsappStatusSaverApp(
-        isOnBoardingCompleted: Boolean,
-        navHostController: NavHostController,
-    ) {
-        WhatsappStatusSaverNavHost(
-            navHostController = navHostController,
-            startDestination = if (isOnBoardingCompleted) Screen.StatusesScreen.route else Screen.OnboardingScreen.route,
-        )
     }
 }

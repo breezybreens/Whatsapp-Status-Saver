@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -9,6 +10,21 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
 }
+
+/**
+ * Mixpanel project tokens. Never commit them: set them in local.properties, as Gradle
+ * properties, or as CI environment variables. A blank token turns Mixpanel off.
+ * Debug builds use a separate project so test events never reach production data.
+ */
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+fun secret(name: String): String =
+    providers.gradleProperty(name).orNull
+        ?: providers.environmentVariable(name).orNull
+        ?: localProperties.getProperty(name)
+        ?: ""
 
 android {
     namespace = "com.breens.whatsappstatussaver"
@@ -28,7 +44,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN_DEBUG")}\"")
+        }
         release {
+            buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN")}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -87,6 +107,7 @@ dependencies {
 
     // Images & video
     implementation(libs.coil.compose)
+    implementation(libs.coil.video)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
 
@@ -94,6 +115,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
+    implementation(libs.mixpanel)
 
     implementation(libs.gson)
 

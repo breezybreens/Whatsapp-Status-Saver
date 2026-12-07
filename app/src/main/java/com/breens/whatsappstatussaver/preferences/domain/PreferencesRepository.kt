@@ -1,14 +1,24 @@
 package com.breens.whatsappstatussaver.preferences.domain
 
-import android.net.Uri
+import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import kotlinx.coroutines.flow.Flow
 
 interface PreferencesRepository {
-    suspend fun setUri(uri: Uri?)
+    /** The `.Statuses` tree the user granted for [app], as a URI string. */
+    suspend fun treeUri(app: WhatsAppApp): String?
 
-    suspend fun getUri(): Flow<Uri?>
+    suspend fun setTreeUri(app: WhatsAppApp, uri: String?)
+
+    /** Tree URI saved by 1.x under a single key, before per-app grants existed. */
+    suspend fun legacyTreeUri(): String?
+
+    suspend fun clearLegacyTreeUri()
+
+    fun isOnBoardingCompleted(): Flow<Boolean>
 
     suspend fun setIsOnboardingCompleted(isOnBoardingCompleted: Boolean)
 
-    suspend fun isOnBoardingCompleted(): Flow<Boolean>
+    fun analyticsEnabled(): Flow<Boolean>
+
+    suspend fun setAnalyticsEnabled(enabled: Boolean)
 }
