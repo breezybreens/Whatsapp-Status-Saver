@@ -13,6 +13,8 @@ import com.breens.whatsappstatussaver.core.model.SavedItem
 import com.breens.whatsappstatussaver.core.saved.SavedRepository
 import com.breens.whatsappstatussaver.core.share.ShareIntents
 import com.breens.whatsappstatussaver.di.ApplicationScope
+import com.breens.whatsappstatussaver.viewer.ViewerItem
+import com.breens.whatsappstatussaver.viewer.ViewerQueue
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -37,7 +39,6 @@ data class SavedUiState(
     val selectedIds: Set<String> = emptySet(),
     /** Deleted but still undoable: hidden now, removed from disk once the snackbar goes. */
     val pendingDeleteIds: Set<String> = emptySet(),
-    val fullImage: Uri? = null,
 ) {
     val visible: List<SavedItem> = items.filter { item ->
         item.uri.toString() !in pendingDeleteIds && when (filter) {
@@ -62,14 +63,13 @@ sealed interface SavedEvent {
     data object DeleteSelected : SavedEvent
     data class UndoDelete(val ids: Set<String>) : SavedEvent
     data class CommitDelete(val ids: Set<String>) : SavedEvent
-    data object CloseFullImage : SavedEvent
 }
 
 sealed interface SavedEffect {
     /** Offer Undo; send [SavedEvent.UndoDelete] or [SavedEvent.CommitDelete] with [ids] after. */
     data class ShowDeleted(val count: Int, val ids: Set<String>) : SavedEffect
     data class StartShare(val intent: Intent) : SavedEffect
-    data class PlayVideo(val uri: Uri) : SavedEffect
+    data class OpenViewer(val index: Int) : SavedEffect
 }
 
 @HiltViewModel
@@ -77,6 +77,7 @@ class SavedViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val savedRepository: SavedRepository,
     private val analytics: AnalyticsTracker,
+    private val viewerQueue: ViewerQueue,
     @param:ApplicationScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -105,7 +106,6 @@ class SavedViewModel @Inject constructor(
             SavedEvent.DeleteSelected -> deleteSelected()
             is SavedEvent.UndoDelete -> _state.update { it.copy(pendingDeleteIds = it.pendingDeleteIds - event.ids) }
             is SavedEvent.CommitDelete -> commitDelete(event.ids)
-            SavedEvent.CloseFullImage -> _state.update { it.copy(fullImage = null) }
         }
     }
 
@@ -134,12 +134,9 @@ class SavedViewModel @Inject constructor(
             _state.update { it.copy(selectedIds = if (id in it.selectedIds) it.selectedIds - id else it.selectedIds + id) }
             return
         }
-        analytics.track(Events.mediaOpened(item.kind))
-        if (item.isVideo) {
-            _effects.trySend(SavedEffect.PlayVideo(item.uri))
-        } else {
-            _state.update { it.copy(fullImage = item.uri) }
-        }
+        val visible = state.visible
+        viewerQueue.set(visible.map(ViewerItem::of))
+        _effects.trySend(SavedEffect.OpenViewer(visible.indexOf(item).coerceAtLeast(0)))
     }
 
     private fun exitSelection() {

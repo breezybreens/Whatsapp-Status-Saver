@@ -27,6 +27,18 @@ object ShareIntents {
         return if (targetPackage == null) Intent.createChooser(send, null) else send
     }
 
+    /** Send [uri] straight to [targetPackage], e.g. WhatsApp's "post to status" flow. */
+    fun send(context: Context, uri: Uri, mimeType: String, targetPackage: String): Intent {
+        val shareable = shareableUri(context, uri)
+        return Intent(Intent.ACTION_SEND).apply {
+            type = mimeType
+            putExtra(Intent.EXTRA_STREAM, shareable)
+            clipData = ClipData.newRawUri(null, shareable)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            setPackage(targetPackage)
+        }
+    }
+
     /** Share sheet for several statuses at once (multi-select). */
     fun shareAll(context: Context, items: List<StatusItem>): Intent =
         shareMedia(context, items.map { it.uri to it.mimeType })

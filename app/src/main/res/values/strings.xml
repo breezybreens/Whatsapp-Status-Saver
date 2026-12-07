@@ -104,4 +104,20 @@
     <string name="settings_feedback_subject">Statuses Saver feedback</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_version">Version %1$s</string>
+    <string name="time_just_now">Just now</string>
+
+    <!-- Viewer -->
+    <string name="viewer_kind_photo">Photo</string>
+    <string name="viewer_kind_video">Video</string>
+    <string name="viewer_position">%1$d of %2$d</string>
+    <string name="app_whatsapp">WhatsApp</string>
+    <string name="app_business">Business</string>
+    <string name="viewer_saved">Saved</string>
+    <string name="viewer_save">Save</string>
+    <string name="viewer_repost">Repost</string>
+    <string name="viewer_play">Play</string>
+    <string name="viewer_pause">Pause</string>
+    <string name="viewer_mute">Mute</string>
+    <string name="viewer_unmute">Unmute</string>
+    <string name="viewer_item">Item %1$d</string>
 </resources>

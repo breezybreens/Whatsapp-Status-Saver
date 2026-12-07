@@ -25,6 +25,8 @@ import com.breens.whatsappstatussaver.core.share.ShareIntents
 import com.breens.whatsappstatussaver.core.statuses.StatusLoadResult
 import com.breens.whatsappstatussaver.core.statuses.StatusRepository
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
+import com.breens.whatsappstatussaver.viewer.ViewerItem
+import com.breens.whatsappstatussaver.viewer.ViewerQueue
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -47,6 +49,7 @@ class StatusesViewModel @Inject constructor(
     private val saveRepository: SaveRepository,
     private val preferences: PreferencesRepository,
     private val analytics: AnalyticsTracker,
+    private val viewerQueue: ViewerQueue,
 ) : ViewModel() {
 
     private val _statusesScreenUiState = MutableStateFlow(StatusesScreenUiState())
@@ -99,7 +102,6 @@ class StatusesViewModel @Inject constructor(
             StatusesScreenUiEvents.SaveSelected -> saveSelected()
             StatusesScreenUiEvents.ShareSelected -> shareSelected()
             is StatusesScreenUiEvents.UndoSave -> undo(event.uris)
-            StatusesScreenUiEvents.CloseFullImage -> _statusesScreenUiState.update { it.copy(fullImage = null) }
         }
     }
 
@@ -227,13 +229,11 @@ class StatusesViewModel @Inject constructor(
             _statusesScreenUiState.update { it.copy(selectedIds = selected) }
             return
         }
-        analytics.track(Events.mediaOpened(item.kind))
-        viewModelScope.launch { preferences.markSeen(listOf(item.uri.toString())) }
-        if (item.isVideo) {
-            _effects.trySend(StatusesScreenEffect.PlayVideo(item.uri))
-        } else {
-            _statusesScreenUiState.update { it.copy(fullImage = item.uri) }
-        }
+        // The viewer pages through what this tab shows, in grid order (spec 2.2 R1).
+        val tiles = state.sections(System.currentTimeMillis()).flatMap { it.tiles }
+        val index = tiles.indexOfFirst { it.item.uri == item.uri }.coerceAtLeast(0)
+        viewerQueue.set(tiles.map { ViewerItem.of(it.item, isNew = it.isNew) })
+        _effects.trySend(StatusesScreenEffect.OpenViewer(index))
     }
 
     private fun exitSelection() {

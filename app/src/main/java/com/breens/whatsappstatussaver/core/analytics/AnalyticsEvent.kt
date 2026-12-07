@@ -34,7 +34,8 @@ object Events {
 
     fun tabChanged(tab: String) = event("tab_changed", "tab" to tab)
 
-    fun mediaOpened(kind: MediaKind) = event("media_opened", "kind" to kind.analyticsKey)
+    fun mediaOpened(kind: MediaKind, position: Int? = null, isNew: Boolean? = null) =
+        event("media_opened", "kind" to kind.analyticsKey, "position" to position, "is_new" to isNew)
 
     fun mediaSaved(kind: MediaKind, surface: Surface, alreadySaved: Boolean = false, count: Int = 1) = event(
         "media_saved",
@@ -49,6 +50,9 @@ object Events {
 
     fun mediaShared(kind: MediaKind, surface: Surface) =
         event("media_shared", "kind" to kind.analyticsKey, "surface" to surface.key)
+
+    fun mediaReposted(kind: MediaKind, surface: Surface) =
+        event("media_reposted", "kind" to kind.analyticsKey, "surface" to surface.key)
 
     /** A bulk action from multi-select: [action] is save, share or delete. */
     fun multiselectUsed(action: String, count: Int) =

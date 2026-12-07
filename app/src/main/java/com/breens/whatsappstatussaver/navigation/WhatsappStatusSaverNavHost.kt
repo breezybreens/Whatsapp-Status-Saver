@@ -8,13 +8,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
 import com.breens.whatsappstatussaver.onboarding.OnboardingScreen
-import com.breens.whatsappstatussaver.player.presentation.PreviewVideoScreen
 import com.breens.whatsappstatussaver.saved.SavedScreen
 import com.breens.whatsappstatussaver.settings.SettingsScreen
 import com.breens.whatsappstatussaver.statuses.presentation.StatusesScreen
 import com.breens.whatsappstatussaver.statuses.presentation.StatusesViewModel
+import com.breens.whatsappstatussaver.viewer.ViewerScreen
 
 @Composable
 fun WhatsappStatusSaverNavHost(
@@ -45,14 +44,14 @@ fun WhatsappStatusSaverNavHost(
         composable<StatusesRoute> {
             StatusesScreen(
                 viewModel = statusesViewModel,
-                playVideo = { uri -> navHostController.navigate(VideoRoute(uri = uri.toString())) },
+                openViewer = { index -> navHostController.navigate(ViewerRoute(startIndex = index)) },
                 onSelectionModeChange = onSelectionModeChange,
             )
         }
 
         composable<SavedRoute> {
             SavedScreen(
-                playVideo = { uri -> navHostController.navigate(VideoRoute(uri = uri.toString())) },
+                openViewer = { index -> navHostController.navigate(ViewerRoute(startIndex = index)) },
                 onSelectionModeChange = onSelectionModeChange,
             )
         }
@@ -61,11 +60,8 @@ fun WhatsappStatusSaverNavHost(
             SettingsScreen()
         }
 
-        composable<VideoRoute> { backStackEntry ->
-            PreviewVideoScreen(
-                videoUri = backStackEntry.toRoute<VideoRoute>().uri,
-                navigateBack = { navHostController.popBackStack() },
-            )
+        composable<ViewerRoute> {
+            ViewerScreen(onClose = { navHostController.popBackStack() })
         }
     }
 }

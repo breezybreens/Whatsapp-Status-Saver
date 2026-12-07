@@ -26,7 +26,6 @@ sealed interface StatusesScreenUiEvents {
     data object SaveSelected : StatusesScreenUiEvents
     data object ShareSelected : StatusesScreenUiEvents
     data class UndoSave(val uris: List<Uri>) : StatusesScreenUiEvents
-    data object CloseFullImage : StatusesScreenUiEvents
 }
 
 /** One-off effects from the ViewModel to the UI. */
@@ -37,5 +36,6 @@ sealed interface StatusesScreenEffect {
     data class ShowSaved(val message: UiText, val savedUris: List<Uri>) : StatusesScreenEffect
     data class RequestAccess(val request: AccessRequest) : StatusesScreenEffect
     data class StartShare(val intent: Intent) : StatusesScreenEffect
-    data class PlayVideo(val videoUri: Uri) : StatusesScreenEffect
+    /** Open the viewer on [index] of the queue the ViewModel just filled. */
+    data class OpenViewer(val index: Int) : StatusesScreenEffect
 }

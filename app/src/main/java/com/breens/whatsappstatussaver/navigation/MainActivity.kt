@@ -96,6 +96,8 @@ private fun StatusesSaverApp(startDestination: Any) {
     // The Statuses tab swaps the bottom navigation for its own bar while selecting.
     var selecting by remember { mutableStateOf(false) }
     val showBottomBar = !selecting && TopLevelDestination.entries.any { destination.isOn(it.routeClass) }
+    // The viewer draws behind the system bars and handles their insets itself.
+    val fullBleed = destination.isOn(ViewerRoute::class)
 
     JengaScaffold(
         bottomBar = {
@@ -108,10 +110,14 @@ private fun StatusesSaverApp(startDestination: Any) {
             navHostController = navController,
             startDestination = startDestination,
             onSelectionModeChange = { selecting = it },
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .consumeWindowInsets(padding),
+            modifier = if (fullBleed) {
+                Modifier.fillMaxSize()
+            } else {
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+            },
         )
     }
 }

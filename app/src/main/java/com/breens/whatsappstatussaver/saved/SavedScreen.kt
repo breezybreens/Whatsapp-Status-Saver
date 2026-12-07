@@ -43,7 +43,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.design.MediaTile
 import com.breens.whatsappstatussaver.core.design.SelectionBar
-import com.breens.whatsappstatussaver.statuses.presentation.components.FulImageDialog
 import io.github.joelkanyi.jenga.component.button.JengaButtonVariant
 import io.github.joelkanyi.jenga.component.button.JengaIconButton
 import io.github.joelkanyi.jenga.component.button.JengaIconButtonVariant
@@ -64,7 +63,7 @@ import kotlinx.coroutines.launch
 /** The Saved tab (spec 2.1 R2): everything the app has saved, with All / Photos / Videos. */
 @Composable
 fun SavedScreen(
-    playVideo: (Uri) -> Unit,
+    openViewer: (index: Int) -> Unit,
     onSelectionModeChange: (Boolean) -> Unit,
     viewModel: SavedViewModel = hiltViewModel(),
 ) {
@@ -74,7 +73,7 @@ fun SavedScreen(
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.send(SavedEvent.Resume) }
 
-    val currentPlayVideo by rememberUpdatedState(playVideo)
+    val currentOpenViewer by rememberUpdatedState(openViewer)
     val resources = context.resources
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
@@ -94,7 +93,7 @@ fun SavedScreen(
                     }
                 }
                 is SavedEffect.StartShare -> context.startActivity(effect.intent)
-                is SavedEffect.PlayVideo -> currentPlayVideo(effect.uri)
+                is SavedEffect.OpenViewer -> currentOpenViewer(effect.index)
             }
         }
     }
@@ -103,10 +102,6 @@ fun SavedScreen(
     LaunchedEffect(state.selecting) { currentOnSelectionModeChange(state.selecting) }
     DisposableEffect(Unit) { onDispose { currentOnSelectionModeChange(false) } }
     BackHandler(enabled = state.selecting) { viewModel.send(SavedEvent.ExitSelection) }
-
-    state.fullImage?.let { uri ->
-        FulImageDialog(imageUri = uri, closeDialog = { viewModel.send(SavedEvent.CloseFullImage) })
-    }
 
     JengaScaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),

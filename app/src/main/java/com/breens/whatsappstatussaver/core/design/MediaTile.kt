@@ -1,7 +1,6 @@
 package com.breens.whatsappstatussaver.core.design
 
 import android.net.Uri
-import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,7 +69,7 @@ fun MediaTile(
         if (isVideo) value = VideoDurations.durationMs(context, uri, lastModified)
     }
 
-    val ago = DateUtils.getRelativeTimeSpanString(lastModified, now, DateUtils.MINUTE_IN_MILLIS).toString()
+    val ago = timeAgo(LocalContext.current.resources, lastModified, now)
     var description = stringResource(if (isVideo) R.string.tile_video else R.string.tile_photo, ago)
     if (isSaved) description = stringResource(R.string.tile_saved, description)
     if (isNew) description = stringResource(R.string.tile_new, description)

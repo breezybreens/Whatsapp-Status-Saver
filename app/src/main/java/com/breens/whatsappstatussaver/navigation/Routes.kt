@@ -16,6 +16,9 @@ data object SavedRoute
 @Serializable
 data object SettingsRoute
 
-/** Full-screen video. Replaced by the paged viewer later in M2 (spec 2.2). */
+/**
+ * The full-screen viewer (spec 2.2), opened on [startIndex] of the list the grid put in
+ * `ViewerQueue`.
+ */
 @Serializable
-data class VideoRoute(val uri: String)
+data class ViewerRoute(val startIndex: Int)

@@ -46,7 +46,6 @@ data class StatusesScreenUiState(
     val selectedIds: Set<String> = emptySet(),
     val isSaving: Boolean = false,
     /** Photo open in the temporary full-screen dialog, until the viewer lands (spec 2.2). */
-    val fullImage: Uri? = null,
 ) {
     private val inApp: List<StatusItem> = items.filter { appFilter == null || it.app == appFilter }
 

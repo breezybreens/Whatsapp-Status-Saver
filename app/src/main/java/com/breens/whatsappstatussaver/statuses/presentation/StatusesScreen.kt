@@ -62,7 +62,6 @@ import com.breens.whatsappstatussaver.core.access.AccessRequest
 import com.breens.whatsappstatussaver.core.design.MediaTile
 import com.breens.whatsappstatussaver.core.design.SelectionBar
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
-import com.breens.whatsappstatussaver.statuses.presentation.components.FulImageDialog
 import io.github.joelkanyi.jenga.component.button.JengaButton
 import io.github.joelkanyi.jenga.component.button.JengaButtonVariant
 import io.github.joelkanyi.jenga.component.button.JengaIconButton
@@ -95,7 +94,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun StatusesScreen(
     viewModel: StatusesViewModel,
-    playVideo: (Uri) -> Unit,
+    openViewer: (index: Int) -> Unit,
     onSelectionModeChange: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
@@ -119,7 +118,7 @@ fun StatusesScreen(
         viewModel.sendEvent(StatusesScreenUiEvents.Resume)
     }
 
-    val currentPlayVideo by rememberUpdatedState(playVideo)
+    val currentOpenViewer by rememberUpdatedState(openViewer)
     // Resolve effect copy against the current configuration (language).
     val resources = context.resources
     LaunchedEffect(Unit) {
@@ -153,7 +152,7 @@ fun StatusesScreen(
                     is AccessRequest.RuntimePermissions -> permissionLauncher.launch(request.permissions.toTypedArray())
                 }
                 is StatusesScreenEffect.StartShare -> context.startActivity(effect.intent)
-                is StatusesScreenEffect.PlayVideo -> currentPlayVideo(effect.videoUri)
+                is StatusesScreenEffect.OpenViewer -> currentOpenViewer(effect.index)
             }
         }
     }
@@ -162,10 +161,6 @@ fun StatusesScreen(
     LaunchedEffect(state.selecting) { currentOnSelectionModeChange(state.selecting) }
     DisposableEffect(Unit) { onDispose { currentOnSelectionModeChange(false) } }
     BackHandler(enabled = state.selecting) { viewModel.sendEvent(StatusesScreenUiEvents.ExitSelection) }
-
-    state.fullImage?.let { uri ->
-        FulImageDialog(imageUri = uri, closeDialog = { viewModel.sendEvent(StatusesScreenUiEvents.CloseFullImage) })
-    }
 
     JengaScaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
