@@ -10,26 +10,31 @@ import com.breens.whatsappstatussaver.core.access.AccessState
 import com.breens.whatsappstatussaver.core.access.GrantResult
 import com.breens.whatsappstatussaver.core.access.StatusAccess
 import com.breens.whatsappstatussaver.core.access.StatusFolders
+import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.Events
 import com.breens.whatsappstatussaver.core.analytics.SuperProperties
 import com.breens.whatsappstatussaver.core.analytics.Surface
+import com.breens.whatsappstatussaver.core.design.UiText
 import com.breens.whatsappstatussaver.core.model.MediaKind
 import com.breens.whatsappstatussaver.core.model.StatusItem
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.core.save.SaveRepository
 import com.breens.whatsappstatussaver.core.save.SaveResult
-import com.breens.whatsappstatussaver.core.save.SaveNaming
 import com.breens.whatsappstatussaver.core.share.ShareIntents
 import com.breens.whatsappstatussaver.core.statuses.StatusLoadResult
 import com.breens.whatsappstatussaver.core.statuses.StatusRepository
+import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -40,6 +45,7 @@ class StatusesViewModel @Inject constructor(
     private val statusAccess: StatusAccess,
     private val statusRepository: StatusRepository,
     private val saveRepository: SaveRepository,
+    private val preferences: PreferencesRepository,
     private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
@@ -57,29 +63,43 @@ class StatusesViewModel @Inject constructor(
 
     private var refreshJob: Job? = null
 
+    init {
+        preferences.seenIds()
+            .onEach { seen -> _statusesScreenUiState.update { it.copy(seenIds = seen) } }
+            .launchIn(viewModelScope)
+    }
+
     fun sendEvent(event: StatusesScreenUiEvents) {
         when (event) {
-            StatusesScreenUiEvents.Refresh -> refresh()
+            StatusesScreenUiEvents.Resume -> refresh(pull = false)
+            StatusesScreenUiEvents.Refresh -> refresh(pull = true)
             StatusesScreenUiEvents.RetryAccess -> {
                 // The user asked explicitly: drop a request whose result never came back.
                 pendingApp = null
                 skippedApps.clear()
-                refresh()
+                refresh(pull = false)
             }
 
             is StatusesScreenUiEvents.FolderPicked -> onGrant(fallbackApp = appForTree(event.treeUri)) { app ->
                 statusAccess.onFolderPicked(app, event.treeUri)
             }
             is StatusesScreenUiEvents.PermissionsResult -> onGrant { app -> statusAccess.onPermissionsResult(app, event.allGranted) }
-            is StatusesScreenUiEvents.SaveMediaFile -> save(event.item)
-            is StatusesScreenUiEvents.ShareMediaFile -> share(event.item)
             is StatusesScreenUiEvents.ChangeTab -> changeTab(event.tab)
-            is StatusesScreenUiEvents.OpenItem -> open(event.item)
-            StatusesScreenUiEvents.CloseFullImage ->
-                _statusesScreenUiState.update { it.copy(showFullImageDialog = false, imageUriClicked = null) }
-
-            is StatusesScreenUiEvents.ShowHelpInstructions ->
-                _statusesScreenUiState.update { it.copy(helpInstructionsIsDialogOpen = event.show) }
+            is StatusesScreenUiEvents.ChangeAppFilter -> _statusesScreenUiState.update {
+                it.copy(appFilter = event.app, selectedIds = emptySet(), selecting = false)
+            }
+            is StatusesScreenUiEvents.TileClicked -> onTileClicked(event.item)
+            is StatusesScreenUiEvents.TileLongPressed -> _statusesScreenUiState.update {
+                it.copy(selecting = true, selectedIds = it.selectedIds + event.item.uri.toString())
+            }
+            StatusesScreenUiEvents.ToggleSelectionMode -> _statusesScreenUiState.update {
+                it.copy(selecting = !it.selecting, selectedIds = emptySet())
+            }
+            StatusesScreenUiEvents.ExitSelection -> exitSelection()
+            StatusesScreenUiEvents.SaveSelected -> saveSelected()
+            StatusesScreenUiEvents.ShareSelected -> shareSelected()
+            is StatusesScreenUiEvents.UndoSave -> undo(event.uris)
+            StatusesScreenUiEvents.CloseFullImage -> _statusesScreenUiState.update { it.copy(fullImage = null) }
         }
     }
 
@@ -87,11 +107,12 @@ class StatusesViewModel @Inject constructor(
      * Checks access for every WhatsApp app, loads statuses from the granted ones, and asks for
      * access to the next installed app that still needs it (one system prompt at a time).
      */
-    private fun refresh() {
+    private fun refresh(pull: Boolean) {
         if (pendingApp != null) return
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
-            _statusesScreenUiState.update { it.copy(isLoading = true) }
+            // Only the very first load shows the shimmer; later ones keep the grid on screen.
+            _statusesScreenUiState.update { it.copy(isRefreshing = pull) }
             val started = SystemClock.elapsedRealtime()
 
             val states = WhatsAppApp.entries.map { statusAccess.check(it) }
@@ -99,8 +120,17 @@ class StatusesViewModel @Inject constructor(
 
             val items = mutableListOf<StatusItem>()
             val loadedApps = mutableListOf<WhatsAppApp>()
+            var failures = 0
             for (access in granted) {
-                when (val result = statusRepository.load(access)) {
+                val result = try {
+                    statusRepository.load(access)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    failures++
+                    continue
+                }
+                when (result) {
                     is StatusLoadResult.Loaded -> {
                         items += result.items
                         loadedApps += access.app
@@ -110,6 +140,7 @@ class StatusesViewModel @Inject constructor(
                 }
             }
             items.sortByDescending { it.lastModified }
+            val savedNames = saveRepository.savedNames()
 
             val needsGrant = states.filterIsInstance<AccessState.NeedsGrant>()
             val emptyReason = when {
@@ -117,7 +148,21 @@ class StatusesViewModel @Inject constructor(
                 needsGrant.isNotEmpty() -> EmptyReason.NeedsAccess
                 else -> EmptyReason.WhatsAppNotInstalled
             }
-            _statusesScreenUiState.update { it.copy(isLoading = false, items = items, emptyReason = emptyReason) }
+            _statusesScreenUiState.update { state ->
+                val ids = items.mapTo(mutableSetOf()) { it.uri.toString() }
+                state.copy(
+                    isLoading = false,
+                    isRefreshing = false,
+                    items = items,
+                    loadedApps = loadedApps.toSet(),
+                    // Drop a filter for an app that's gone, and selections for expired statuses.
+                    appFilter = state.appFilter?.takeIf { it in loadedApps },
+                    savedNames = savedNames,
+                    emptyReason = emptyReason,
+                    loadFailed = failures > 0 && loadedApps.isEmpty(),
+                    selectedIds = state.selectedIds intersect ids,
+                )
+            }
 
             if (loadedApps.isNotEmpty()) {
                 analytics.setSuperProperties(mapOf(SuperProperties.SOURCES to sourcesKey(loadedApps)))
@@ -152,7 +197,7 @@ class StatusesViewModel @Inject constructor(
                 GrantResult.WrongFolder -> {
                     analytics.track(Events.permissionResult(app, granted = false, reason = "wrong_folder"))
                     skippedApps += app
-                    snackbar("That isn't the status folder. Tap \"Allow access\" and choose ${app.folderName} › Media › .Statuses.")
+                    message(UiText.Res(R.string.statuses_wrong_folder, listOf(app.folderName)), isError = true)
                 }
                 GrantResult.Cancelled -> {
                     analytics.track(Events.permissionResult(app, granted = false, reason = "cancelled"))
@@ -161,58 +206,106 @@ class StatusesViewModel @Inject constructor(
                 GrantResult.Denied -> {
                     analytics.track(Events.permissionResult(app, granted = false, reason = "denied"))
                     skippedApps += app
-                    snackbar("Permission denied")
+                    message(UiText.Res(R.string.statuses_permission_denied), isError = true)
                 }
             }
-            refresh()
+            refresh(pull = false)
         }
     }
 
-    private fun changeTab(tab: Int) {
-        _statusesScreenUiState.update { it.copy(selectedTab = tab) }
-        analytics.track(Events.tabChanged(if (tab == 0) "images" else "videos"))
+    private fun changeTab(tab: StatusTab) {
+        if (tab == _statusesScreenUiState.value.tab) return
+        _statusesScreenUiState.update { it.copy(tab = tab, selecting = false, selectedIds = emptySet()) }
+        analytics.track(Events.tabChanged(tab.analyticsKey))
     }
 
-    private fun open(item: StatusItem) {
+    private fun onTileClicked(item: StatusItem) {
+        val state = _statusesScreenUiState.value
+        if (state.selecting) {
+            val id = item.uri.toString()
+            val selected = if (id in state.selectedIds) state.selectedIds - id else state.selectedIds + id
+            _statusesScreenUiState.update { it.copy(selectedIds = selected) }
+            return
+        }
         analytics.track(Events.mediaOpened(item.kind))
+        viewModelScope.launch { preferences.markSeen(listOf(item.uri.toString())) }
         if (item.isVideo) {
             _effects.trySend(StatusesScreenEffect.PlayVideo(item.uri))
         } else {
-            _statusesScreenUiState.update { it.copy(showFullImageDialog = true, imageUriClicked = item.uri) }
+            _statusesScreenUiState.update { it.copy(fullImage = item.uri) }
         }
     }
 
-    private fun save(item: StatusItem) {
+    private fun exitSelection() {
+        _statusesScreenUiState.update { it.copy(selecting = false, selectedIds = emptySet()) }
+    }
+
+    private fun saveSelected() {
+        val items = _statusesScreenUiState.value.selectedItems
+        if (items.isEmpty()) {
+            message(UiText.Res(R.string.statuses_select_hint))
+            return
+        }
+        if (_statusesScreenUiState.value.isSaving) return
         viewModelScope.launch {
-            _statusesScreenUiState.update { it.copy(savingImage = true) }
-            val result = saveRepository.save(item)
-            val kindLabel = if (item.isVideo) "Video" else "Photo"
-            val (success, message) = when (result) {
-                is SaveResult.Saved -> {
-                    analytics.track(Events.mediaSaved(item.kind, Surface.Grid))
-                    true to "$kindLabel saved to ${SaveNaming.topLevelDirectory(item.kind)}/${SaveNaming.FOLDER}"
-                }
-                is SaveResult.AlreadySaved -> {
-                    analytics.track(Events.mediaSaved(item.kind, Surface.Grid, alreadySaved = true))
-                    true to "$kindLabel already saved"
-                }
-                is SaveResult.Failed -> {
-                    analytics.track(Events.mediaSaveFailed(item.kind, result.reason))
-                    false to "Couldn't save the ${kindLabel.lowercase()}. Try again."
-                }
+            _statusesScreenUiState.update { it.copy(isSaving = true) }
+            val results = items.map { it to saveRepository.save(it) }
+            val savedItems = results.filter { (_, result) -> result is SaveResult.Saved }.map { it.first }
+            val saved = results.mapNotNull { (_, result) -> (result as? SaveResult.Saved)?.uri }
+            val already = results.count { (_, result) -> result is SaveResult.AlreadySaved }
+            val failed = results.filter { (_, result) -> result is SaveResult.Failed }
+
+            results.groupBy({ it.first.kind }, { it.second }).forEach { (kind, kindResults) ->
+                val count = kindResults.count { it is SaveResult.Saved }
+                if (count > 0) analytics.track(Events.mediaSaved(kind, Surface.Grid, count = count))
             }
-            _statusesScreenUiState.update { it.copy(savingImage = false, imageSavedSuccessfully = success) }
-            snackbar(message)
+            failed.forEach { (item, result) ->
+                analytics.track(Events.mediaSaveFailed(item.kind, (result as SaveResult.Failed).reason))
+            }
+
+            _statusesScreenUiState.update {
+                it.copy(isSaving = false, savedNames = saveRepository.savedNames(), selecting = false, selectedIds = emptySet())
+            }
+            when {
+                failed.isNotEmpty() ->
+                    message(UiText.Plural(R.plurals.statuses_save_failed, failed.size), isError = true)
+                saved.isNotEmpty() -> _effects.trySend(
+                    StatusesScreenEffect.ShowSaved(
+                        message = savedMessage(savedItems),
+                        savedUris = saved,
+                    ),
+                )
+                already > 0 -> message(UiText.Plural(R.plurals.statuses_already_saved, already))
+            }
         }
     }
 
-    private fun share(item: StatusItem) {
-        analytics.track(Events.mediaShared(item.kind, Surface.Grid))
-        _effects.trySend(StatusesScreenEffect.StartShare(ShareIntents.share(context, item)))
+    private fun savedMessage(saved: List<StatusItem>): UiText = when {
+        saved.size == 1 && saved.single().isVideo -> UiText.Res(R.string.statuses_saved_video)
+        saved.size == 1 -> UiText.Res(R.string.statuses_saved_photo)
+        else -> UiText.Plural(R.plurals.statuses_saved_items, saved.size)
     }
 
-    private fun snackbar(message: String) {
-        _effects.trySend(StatusesScreenEffect.ShowSnackBar(message))
+    private fun undo(uris: List<Uri>) {
+        viewModelScope.launch {
+            saveRepository.delete(uris)
+            _statusesScreenUiState.update { it.copy(savedNames = saveRepository.savedNames()) }
+        }
+    }
+
+    private fun shareSelected() {
+        val items = _statusesScreenUiState.value.selectedItems
+        if (items.isEmpty()) {
+            message(UiText.Res(R.string.statuses_select_hint))
+            return
+        }
+        items.groupBy { it.kind }.forEach { (kind, _) -> analytics.track(Events.mediaShared(kind, Surface.Grid)) }
+        _effects.trySend(StatusesScreenEffect.StartShare(ShareIntents.shareAll(context, items)))
+        exitSelection()
+    }
+
+    private fun message(text: UiText, isError: Boolean = false) {
+        _effects.trySend(StatusesScreenEffect.ShowMessage(text, isError))
     }
 
     private fun appForTree(treeUri: Uri?): WhatsAppApp? = treeUri

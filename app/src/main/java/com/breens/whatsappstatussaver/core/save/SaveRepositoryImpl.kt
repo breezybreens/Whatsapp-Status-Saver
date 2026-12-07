@@ -30,17 +30,83 @@ class SaveRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun savedNames(): Set<String> = withContext(Dispatchers.IO) {
+        try {
+            val names = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                MediaKind.entries.flatMap { kind -> mediaStoreFiles(kind).map { it.second } }
+            } else {
+                MediaKind.entries.flatMap { kind -> publicDirectory(kind).list()?.toList().orEmpty() }
+            }
+            names.mapTo(mutableSetOf(), SaveNaming::baseName)
+        } catch (_: Exception) {
+            emptySet()
+        }
+    }
+
+    override suspend fun delete(uris: List<Uri>): Int = withContext(Dispatchers.IO) {
+        uris.count { uri ->
+            try {
+                if (uri.scheme == "file") {
+                    val path = uri.path ?: return@count false
+                    File(path).delete().also { deleted ->
+                        if (deleted) MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
+                    }
+                } else {
+                    // We own these MediaStore rows, so no user consent is needed to delete them.
+                    context.contentResolver.delete(uri, null, null) > 0
+                }
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
+    /**
+     * Our saved files of [kind] as (uri, display name). Without a media read permission
+     * MediaStore only returns rows this install created, so files saved before a reinstall
+     * are missing here.
+     */
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun mediaStoreFiles(kind: MediaKind): List<Pair<Uri, String>> {
+        val collection = collection(kind)
+        val files = mutableListOf<Pair<Uri, String>>()
+        context.contentResolver.query(
+            collection,
+            arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
+            "${MediaStore.MediaColumns.RELATIVE_PATH}=?",
+            arrayOf(SaveNaming.relativePath(kind)),
+            null,
+        )?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(1) ?: continue
+                files += ContentUris.withAppendedId(collection, cursor.getLong(0)) to name
+            }
+        }
+        return files
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun collection(kind: MediaKind): Uri = when (kind) {
+        MediaKind.Image -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        MediaKind.Video -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun publicDirectory(kind: MediaKind): File = File(
+        Environment.getExternalStoragePublicDirectory(
+            if (kind == MediaKind.Image) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_MOVIES,
+        ),
+        SaveNaming.FOLDER,
+    )
+
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun saveToMediaStore(item: StatusItem): SaveResult {
         val resolver = context.contentResolver
-        val collection = when (item.kind) {
-            MediaKind.Image -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            MediaKind.Video -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        }
+        val collection = collection(item.kind)
         val name = SaveNaming.displayName(item.name)
         val relativePath = SaveNaming.relativePath(item.kind)
 
-        findExisting(collection, name, relativePath)?.let { return SaveResult.AlreadySaved(it) }
+        findExisting(item.kind, name)?.let { return SaveResult.AlreadySaved(it) }
 
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
@@ -65,27 +131,12 @@ class SaveRepositoryImpl @Inject constructor(
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun findExisting(collection: Uri, name: String, relativePath: String): Uri? {
-        val selection = "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?"
-        context.contentResolver.query(
-            collection,
-            arrayOf(MediaStore.MediaColumns._ID),
-            selection,
-            arrayOf(name, relativePath),
-            null,
-        )?.use { cursor ->
-            if (cursor.moveToFirst()) return ContentUris.withAppendedId(collection, cursor.getLong(0))
-        }
-        return null
-    }
+    private fun findExisting(kind: MediaKind, name: String): Uri? =
+        mediaStoreFiles(kind).firstOrNull { (_, savedName) -> SaveNaming.baseName(savedName) == name }?.first
 
     /** Android 7–9: copy into Pictures/ or Movies/ (needs WRITE_EXTERNAL_STORAGE) and index it. */
-    @Suppress("DEPRECATION")
     private fun saveToPublicDirectory(item: StatusItem): SaveResult {
-        val base = Environment.getExternalStoragePublicDirectory(
-            if (item.kind == MediaKind.Image) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_MOVIES,
-        )
-        val dir = File(base, SaveNaming.FOLDER).apply { mkdirs() }
+        val dir = publicDirectory(item.kind).apply { mkdirs() }
         val target = File(dir, SaveNaming.displayName(item.name))
         if (target.exists()) return SaveResult.AlreadySaved(Uri.fromFile(target))
 

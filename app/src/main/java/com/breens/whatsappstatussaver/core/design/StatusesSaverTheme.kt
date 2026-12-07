@@ -39,7 +39,7 @@ fun StatusesSaverTheme(
             background = Color(0xFF0E1312),
             surface = Color(0xFF171E1C),
             surfaceVariant = Color(0xFF222B28),
-            surfaceSunk = Color(0xFF0E1312),
+            surfaceSunk = Color(0xFF222B28),
             border = Color(0xFF2A3431),
         )
     } else {

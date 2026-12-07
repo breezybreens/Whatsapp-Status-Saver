@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.breens.whatsappstatussaver.core.seen.SeenIds
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
@@ -47,6 +49,16 @@ class PreferenceRepositoryImpl @Inject constructor(
         dataStore.edit { it[PreferencesKeys.ANALYTICS_ENABLED] = enabled }
     }
 
+    override fun seenIds(): Flow<Set<String>> =
+        dataStore.data.map { SeenIds.decode(it[PreferencesKeys.SEEN_IDS].orEmpty(), System.currentTimeMillis()) }
+
+    override suspend fun markSeen(ids: Collection<String>) {
+        if (ids.isEmpty()) return
+        dataStore.edit {
+            it[PreferencesKeys.SEEN_IDS] = SeenIds.add(it[PreferencesKeys.SEEN_IDS].orEmpty(), ids, System.currentTimeMillis())
+        }
+    }
+
     override fun themeMode(): Flow<ThemeMode> =
         dataStore.data.map { ThemeMode.fromKey(it[PreferencesKeys.THEME_MODE]) }
 
@@ -61,6 +73,7 @@ object PreferencesKeys {
     val IS_ONBOARDED_COMPLETED = booleanPreferencesKey("is_onboarded")
     val ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
     val THEME_MODE = stringPreferencesKey("theme_mode")
+    val SEEN_IDS = stringSetPreferencesKey("seen_ids")
 
     fun treeUri(app: WhatsAppApp) = stringPreferencesKey("tree_uri_${app.analyticsKey}")
 }

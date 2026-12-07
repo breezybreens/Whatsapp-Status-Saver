@@ -17,6 +17,9 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -90,7 +93,9 @@ private fun StatusesSaverApp(startDestination: Any) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
-    val showBottomBar = TopLevelDestination.entries.any { destination.isOn(it.routeClass) }
+    // The Statuses tab swaps the bottom navigation for its own bar while selecting.
+    var selecting by remember { mutableStateOf(false) }
+    val showBottomBar = !selecting && TopLevelDestination.entries.any { destination.isOn(it.routeClass) }
 
     JengaScaffold(
         bottomBar = {
@@ -102,6 +107,7 @@ private fun StatusesSaverApp(startDestination: Any) {
         WhatsappStatusSaverNavHost(
             navHostController = navController,
             startDestination = startDestination,
+            onSelectionModeChange = { selecting = it },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)

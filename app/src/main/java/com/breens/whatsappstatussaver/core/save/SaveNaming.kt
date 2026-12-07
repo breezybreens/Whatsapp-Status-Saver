@@ -15,6 +15,13 @@ object SaveNaming {
         return cleaned.ifEmpty { "status" }
     }
 
+    /**
+     * The name a saved file had before MediaStore made it unique: `abc (2).jpg` → `abc.jpg`.
+     * MediaStore appends ` (n)` when a file of that name already exists, including one we can't
+     * see (saved before a reinstall), so compare names through this.
+     */
+    fun baseName(savedName: String): String = savedName.replace(Regex(""" \(\d+\)(?=\.[^.]*$|$)"""), "")
+
     /** MediaStore RELATIVE_PATH for Android 10+ (MediaStore stores it with a trailing slash). */
     fun relativePath(kind: MediaKind): String = "${topLevelDirectory(kind)}/$FOLDER/"
 

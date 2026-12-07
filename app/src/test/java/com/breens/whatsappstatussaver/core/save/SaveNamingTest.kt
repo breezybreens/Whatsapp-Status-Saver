@@ -23,4 +23,13 @@ class SaveNamingTest {
         assertEquals("Pictures/Statuses Saver/", SaveNaming.relativePath(MediaKind.Image))
         assertEquals("Movies/Statuses Saver/", SaveNaming.relativePath(MediaKind.Video))
     }
+
+    @Test
+    fun `base name drops the suffix MediaStore adds to clashing names`() {
+        assertEquals("abc.jpg", SaveNaming.baseName("abc (2).jpg"))
+        assertEquals("abc.jpg", SaveNaming.baseName("abc.jpg"))
+        assertEquals("a (b).mp4", SaveNaming.baseName("a (b).mp4"))
+        assertEquals("abc", SaveNaming.baseName("abc (1)"))
+        assertEquals("x (1) y.png", SaveNaming.baseName("x (1) y.png"))
+    }
 }

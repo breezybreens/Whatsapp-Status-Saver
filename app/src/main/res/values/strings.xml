@@ -9,6 +9,76 @@
     <!-- Common actions -->
     <string name="action_back">Back</string>
 
+    <!-- Statuses tab -->
+    <string name="statuses_tab_photos">Photos %1$d</string>
+    <string name="statuses_tab_videos">Videos %1$d</string>
+    <string name="statuses_tab_saved">Saved</string>
+    <string name="statuses_filter_all">All apps</string>
+    <string name="statuses_filter_whatsapp">WhatsApp</string>
+    <string name="statuses_filter_business">Business</string>
+    <string name="statuses_filter_label">Show statuses from: %1$s</string>
+    <string name="statuses_select">Select items</string>
+    <string name="statuses_cancel_selection">Cancel selection</string>
+    <string name="statuses_group_today">Today</string>
+    <string name="statuses_group_yesterday">Yesterday</string>
+    <string name="statuses_group_older">Older</string>
+    <string name="statuses_group_saved">In your Gallery</string>
+    <plurals name="statuses_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="statuses_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="statuses_share">Share</string>
+    <string name="statuses_save_all">Save all</string>
+    <string name="statuses_select_hint">Tap tiles to select them</string>
+    <string name="statuses_new_badge">NEW</string>
+
+    <!-- Tile descriptions for TalkBack, e.g. "Photo, 12 minutes ago, saved" -->
+    <string name="tile_photo">Photo, %1$s</string>
+    <string name="tile_video">Video, %1$s</string>
+    <string name="tile_saved">%1$s, saved</string>
+    <string name="tile_new">%1$s, new</string>
+
+    <!-- Statuses tab: saving -->
+    <string name="statuses_saved_photo">Photo saved to Gallery</string>
+    <string name="statuses_saved_video">Video saved to Gallery</string>
+    <plurals name="statuses_saved_items">
+        <item quantity="one">%1$d item saved to Gallery</item>
+        <item quantity="other">%1$d items saved to Gallery</item>
+    </plurals>
+    <plurals name="statuses_already_saved">
+        <item quantity="one">Already saved</item>
+        <item quantity="other">All %1$d already saved</item>
+    </plurals>
+    <plurals name="statuses_save_failed">
+        <item quantity="one">Couldn\'t save 1 item. Try again.</item>
+        <item quantity="other">Couldn\'t save %1$d items. Try again.</item>
+    </plurals>
+    <string name="action_undo">Undo</string>
+
+    <!-- Statuses tab: access -->
+    <string name="statuses_wrong_folder">That isn\'t the status folder. Tap Allow access and choose %1$s › Media › .Statuses.</string>
+    <string name="statuses_permission_denied">Permission denied</string>
+
+    <!-- Statuses tab: empty and error states -->
+    <string name="statuses_empty_none_title">No statuses yet</string>
+    <string name="statuses_empty_none_body">Statuses only show up here after you\'ve opened them in WhatsApp.</string>
+    <string name="statuses_open_whatsapp">Open WhatsApp</string>
+    <string name="statuses_empty_access_title">Allow folder access</string>
+    <string name="statuses_empty_access_body">Android keeps WhatsApp\'s status folder private. Allow access once to see the statuses you\'ve viewed.</string>
+    <string name="statuses_allow_access">Allow access</string>
+    <string name="statuses_empty_missing_title">WhatsApp isn\'t installed</string>
+    <string name="statuses_empty_missing_body">Install WhatsApp or WhatsApp Business to save statuses.</string>
+    <string name="statuses_empty_photos">No photo statuses yet</string>
+    <string name="statuses_empty_videos">No video statuses yet</string>
+    <string name="statuses_empty_saved_body">Statuses you save appear here and in your Gallery.</string>
+    <string name="statuses_error_title">Couldn\'t load statuses</string>
+    <string name="statuses_error_body">Something went wrong reading the status folder.</string>
+    <string name="action_retry">Retry</string>
+
     <!-- Saved -->
     <string name="saved_empty_title">Nothing saved yet</string>
     <string name="saved_empty_body">Saved photos and videos appear here and in your Gallery.</string>

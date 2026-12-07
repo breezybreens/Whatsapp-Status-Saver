@@ -22,6 +22,11 @@ interface PreferencesRepository {
 
     suspend fun setAnalyticsEnabled(enabled: Boolean)
 
+    /** Ids of statuses opened in the app during the last 48 hours (spec 2.1 R3). */
+    fun seenIds(): Flow<Set<String>>
+
+    suspend fun markSeen(ids: Collection<String>)
+
     fun themeMode(): Flow<ThemeMode>
 
     suspend fun setThemeMode(mode: ThemeMode)

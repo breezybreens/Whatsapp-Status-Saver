@@ -20,6 +20,7 @@ import com.breens.whatsappstatussaver.statuses.presentation.StatusesViewModel
 fun WhatsappStatusSaverNavHost(
     navHostController: NavHostController,
     startDestination: Any,
+    onSelectionModeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     statusesViewModel: StatusesViewModel = hiltViewModel(),
 ) {
@@ -45,6 +46,7 @@ fun WhatsappStatusSaverNavHost(
             StatusesScreen(
                 viewModel = statusesViewModel,
                 playVideo = { uri -> navHostController.navigate(VideoRoute(uri = uri.toString())) },
+                onSelectionModeChange = onSelectionModeChange,
             )
         }
 
