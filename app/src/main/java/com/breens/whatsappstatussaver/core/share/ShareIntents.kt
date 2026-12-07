@@ -28,12 +28,15 @@ object ShareIntents {
     }
 
     /** Share sheet for several statuses at once (multi-select). */
-    fun shareAll(context: Context, items: List<StatusItem>): Intent {
-        if (items.size == 1) return share(context, items.single())
-        val uris = ArrayList(items.map { shareableUri(context, it.uri) })
-        val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = commonMimeType(items.map { it.mimeType })
-            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+    fun shareAll(context: Context, items: List<StatusItem>): Intent =
+        shareMedia(context, items.map { it.uri to it.mimeType })
+
+    /** Share sheet for any of our media, as (uri, mime type) pairs. */
+    fun shareMedia(context: Context, media: List<Pair<Uri, String>>): Intent {
+        val uris = ArrayList(media.map { (uri, _) -> shareableUri(context, uri) })
+        val send = Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {
+            type = commonMimeType(media.map { it.second })
+            if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris.single()) else putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             clipData = ClipData.newRawUri(null, uris.first()).apply {
                 uris.drop(1).forEach { addItem(ClipData.Item(it)) }
             }

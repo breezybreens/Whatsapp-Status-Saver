@@ -6,7 +6,6 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
 import com.breens.whatsappstatussaver.core.model.MediaKind
@@ -35,7 +34,7 @@ class SaveRepositoryImpl @Inject constructor(
             val names = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 MediaKind.entries.flatMap { kind -> mediaStoreFiles(kind).map { it.second } }
             } else {
-                MediaKind.entries.flatMap { kind -> publicDirectory(kind).list()?.toList().orEmpty() }
+                MediaKind.entries.flatMap { kind -> SaveLocations.publicDirectory(kind).list()?.toList().orEmpty() }
             }
             names.mapTo(mutableSetOf(), SaveNaming::baseName)
         } catch (_: Exception) {
@@ -68,7 +67,7 @@ class SaveRepositoryImpl @Inject constructor(
      */
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun mediaStoreFiles(kind: MediaKind): List<Pair<Uri, String>> {
-        val collection = collection(kind)
+        val collection = SaveLocations.collection(kind)
         val files = mutableListOf<Pair<Uri, String>>()
         context.contentResolver.query(
             collection,
@@ -86,23 +85,9 @@ class SaveRepositoryImpl @Inject constructor(
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun collection(kind: MediaKind): Uri = when (kind) {
-        MediaKind.Image -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        MediaKind.Video -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-    }
-
-    @Suppress("DEPRECATION")
-    private fun publicDirectory(kind: MediaKind): File = File(
-        Environment.getExternalStoragePublicDirectory(
-            if (kind == MediaKind.Image) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_MOVIES,
-        ),
-        SaveNaming.FOLDER,
-    )
-
-    @RequiresApi(Build.VERSION_CODES.Q)
     private fun saveToMediaStore(item: StatusItem): SaveResult {
         val resolver = context.contentResolver
-        val collection = collection(item.kind)
+        val collection = SaveLocations.collection(item.kind)
         val name = SaveNaming.displayName(item.name)
         val relativePath = SaveNaming.relativePath(item.kind)
 
@@ -136,7 +121,7 @@ class SaveRepositoryImpl @Inject constructor(
 
     /** Android 7–9: copy into Pictures/ or Movies/ (needs WRITE_EXTERNAL_STORAGE) and index it. */
     private fun saveToPublicDirectory(item: StatusItem): SaveResult {
-        val dir = publicDirectory(item.kind).apply { mkdirs() }
+        val dir = SaveLocations.publicDirectory(item.kind).apply { mkdirs() }
         val target = File(dir, SaveNaming.displayName(item.name))
         if (target.exists()) return SaveResult.AlreadySaved(Uri.fromFile(target))
 

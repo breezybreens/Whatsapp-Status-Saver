@@ -247,6 +247,7 @@ class StatusesViewModel @Inject constructor(
             return
         }
         if (_statusesScreenUiState.value.isSaving) return
+        analytics.track(Events.multiselectUsed(action = "save", count = items.size))
         viewModelScope.launch {
             _statusesScreenUiState.update { it.copy(isSaving = true) }
             val results = items.map { it to saveRepository.save(it) }
@@ -299,6 +300,7 @@ class StatusesViewModel @Inject constructor(
             message(UiText.Res(R.string.statuses_select_hint))
             return
         }
+        analytics.track(Events.multiselectUsed(action = "share", count = items.size))
         items.groupBy { it.kind }.forEach { (kind, _) -> analytics.track(Events.mediaShared(kind, Surface.Grid)) }
         _effects.trySend(StatusesScreenEffect.StartShare(ShareIntents.shareAll(context, items)))
         exitSelection()

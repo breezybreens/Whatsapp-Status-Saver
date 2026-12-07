@@ -82,6 +82,16 @@
     <!-- Saved -->
     <string name="saved_empty_title">Nothing saved yet</string>
     <string name="saved_empty_body">Saved photos and videos appear here and in your Gallery.</string>
+    <string name="saved_empty_photos">No saved photos</string>
+    <string name="saved_empty_videos">No saved videos</string>
+    <string name="saved_filter_all">All</string>
+    <string name="saved_filter_photos">Photos</string>
+    <string name="saved_filter_videos">Videos</string>
+    <string name="saved_delete">Delete</string>
+    <plurals name="saved_deleted">
+        <item quantity="one">%1$d item deleted</item>
+        <item quantity="other">%1$d items deleted</item>
+    </plurals>
 
     <!-- Settings -->
     <string name="settings_appearance">Appearance</string>

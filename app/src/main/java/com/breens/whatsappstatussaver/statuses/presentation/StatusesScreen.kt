@@ -59,9 +59,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.access.AccessRequest
+import com.breens.whatsappstatussaver.core.design.MediaTile
+import com.breens.whatsappstatussaver.core.design.SelectionBar
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.statuses.presentation.components.FulImageDialog
-import com.breens.whatsappstatussaver.statuses.presentation.components.StatusTileView
 import io.github.joelkanyi.jenga.component.button.JengaButton
 import io.github.joelkanyi.jenga.component.button.JengaButtonVariant
 import io.github.joelkanyi.jenga.component.button.JengaIconButton
@@ -173,10 +174,11 @@ fun StatusesScreen(
             if (state.selecting) {
                 SelectionBar(
                     count = state.selectedIds.size,
-                    saving = state.isSaving,
                     onCancel = { viewModel.sendEvent(StatusesScreenUiEvents.ExitSelection) },
                     onShare = { viewModel.sendEvent(StatusesScreenUiEvents.ShareSelected) },
-                    onSave = { viewModel.sendEvent(StatusesScreenUiEvents.SaveSelected) },
+                    primaryLabel = stringResource(R.string.statuses_save_all),
+                    onPrimary = { viewModel.sendEvent(StatusesScreenUiEvents.SaveSelected) },
+                    primaryLoading = state.isSaving,
                 )
             }
         },
@@ -327,8 +329,12 @@ private fun StatusesGrid(state: StatusesScreenUiState, sendEvent: (StatusesScree
                 SectionHeader(section)
             }
             items(section.tiles, key = { it.id }) { tile ->
-                StatusTileView(
-                    tile = tile,
+                MediaTile(
+                    uri = tile.item.uri,
+                    isVideo = tile.item.isVideo,
+                    lastModified = tile.item.lastModified,
+                    isNew = tile.isNew,
+                    isSaved = tile.isSaved,
                     selecting = state.selecting,
                     selected = tile.id in state.selectedIds,
                     now = now,
@@ -447,34 +453,6 @@ private fun EmptyTabState(tab: StatusTab) {
             description = stringResource(R.string.statuses_empty_saved_body),
             icon = { JengaIcon(Icons.Outlined.Download, contentDescription = null) },
         )
-    }
-}
-
-/** Replaces the bottom navigation while selecting (spec 2.1 R4). */
-@Composable
-private fun SelectionBar(count: Int, saving: Boolean, onCancel: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
-    val spacing = JengaTheme.spacing
-    val divider = JengaTheme.colors.border
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(JengaTheme.colors.surface)
-            .drawBehind { drawLine(divider, Offset.Zero, Offset(size.width, 0f), strokeWidth = 1.dp.toPx()) }
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = spacing.md, vertical = spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-    ) {
-        JengaIconButton(onClick = onCancel) {
-            JengaIcon(Icons.Rounded.Close, contentDescription = stringResource(R.string.statuses_cancel_selection))
-        }
-        JengaText(
-            text = pluralStringResource(R.plurals.statuses_selected_count, count, count),
-            style = JengaTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f),
-        )
-        JengaButton(text = stringResource(R.string.statuses_share), onClick = onShare, variant = JengaButtonVariant.Outline)
-        JengaButton(text = stringResource(R.string.statuses_save_all), onClick = onSave, loading = saving)
     }
 }
 

@@ -1,5 +1,6 @@
-package com.breens.whatsappstatussaver.statuses.presentation.components
+package com.breens.whatsappstatussaver.core.design
 
+import android.net.Uri
 import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -36,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.media.VideoDurations
-import com.breens.whatsappstatussaver.statuses.presentation.StatusTile
 import io.github.joelkanyi.jenga.component.icon.JengaIcon
 import io.github.joelkanyi.jenga.component.image.JengaImage
 import io.github.joelkanyi.jenga.component.text.JengaText
@@ -46,14 +46,18 @@ private val TileShape = RoundedCornerShape(14.dp)
 private val PillScrim = Color.Black.copy(alpha = 0.62f)
 
 /**
- * A status in the grid (spec 2.1 R3): thumbnail, a NEW badge until opened, a tick once saved
- * (or while selected), and the length of a video. TalkBack reads one summary, e.g.
- * "Photo, 12 minutes ago, saved".
+ * A photo or video in a grid (spec 2.1 R3): thumbnail, a NEW badge until opened, a tick once
+ * saved (or while selected), and the length of a video. TalkBack reads one summary, e.g.
+ * "Photo, 12 minutes ago, saved". Used by the Statuses and Saved tabs.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun StatusTileView(
-    tile: StatusTile,
+fun MediaTile(
+    uri: Uri,
+    isVideo: Boolean,
+    lastModified: Long,
+    isNew: Boolean,
+    isSaved: Boolean,
     selecting: Boolean,
     selected: Boolean,
     now: Long,
@@ -61,16 +65,15 @@ fun StatusTileView(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val item = tile.item
     val context = LocalContext.current
-    val duration by produceState<Long?>(null, item.uri, item.lastModified) {
-        if (item.isVideo) value = VideoDurations.durationMs(context, item.uri, item.lastModified)
+    val duration by produceState<Long?>(null, uri, lastModified) {
+        if (isVideo) value = VideoDurations.durationMs(context, uri, lastModified)
     }
 
-    val ago = DateUtils.getRelativeTimeSpanString(item.lastModified, now, DateUtils.MINUTE_IN_MILLIS).toString()
-    var description = stringResource(if (item.isVideo) R.string.tile_video else R.string.tile_photo, ago)
-    if (tile.isSaved) description = stringResource(R.string.tile_saved, description)
-    if (tile.isNew) description = stringResource(R.string.tile_new, description)
+    val ago = DateUtils.getRelativeTimeSpanString(lastModified, now, DateUtils.MINUTE_IN_MILLIS).toString()
+    var description = stringResource(if (isVideo) R.string.tile_video else R.string.tile_photo, ago)
+    if (isSaved) description = stringResource(R.string.tile_saved, description)
+    if (isNew) description = stringResource(R.string.tile_new, description)
 
     val brand = JengaTheme.colors.brand
     Box(
@@ -87,14 +90,14 @@ fun StatusTileView(
     ) {
         // Video frames come from Coil's VideoFrameDecoder, registered on the app's ImageLoader.
         JengaImage(
-            url = item.uri.toString(),
+            url = uri.toString(),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             shape = TileShape,
             placeholderColor = JengaTheme.colors.surfaceVariant,
         )
 
-        if (tile.isNew && !selecting) {
+        if (isNew && !selecting) {
             Pill(
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                 background = brand,
@@ -107,7 +110,7 @@ fun StatusTileView(
             }
         }
 
-        if (selected || (tile.isSaved && !selecting)) {
+        if (selected || (isSaved && !selecting)) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -127,7 +130,7 @@ fun StatusTileView(
             }
         }
 
-        if (item.isVideo) {
+        if (isVideo) {
             Pill(modifier = Modifier.align(Alignment.BottomStart).padding(6.dp), background = PillScrim) {
                 JengaIcon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, size = 12.dp)
                 duration?.let {

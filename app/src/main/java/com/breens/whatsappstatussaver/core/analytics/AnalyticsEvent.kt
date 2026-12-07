@@ -50,6 +50,10 @@ object Events {
     fun mediaShared(kind: MediaKind, surface: Surface) =
         event("media_shared", "kind" to kind.analyticsKey, "surface" to surface.key)
 
+    /** A bulk action from multi-select: [action] is save, share or delete. */
+    fun multiselectUsed(action: String, count: Int) =
+        event("multiselect_used", "action" to action, "count" to count)
+
     fun settingChanged(setting: String, value: Any) =
         event("setting_changed", "setting" to setting, "value" to value)
 

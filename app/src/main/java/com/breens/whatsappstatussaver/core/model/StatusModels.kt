@@ -30,3 +30,15 @@ data class StatusItem(
 ) {
     val isVideo: Boolean get() = kind == MediaKind.Video
 }
+
+/** A photo or video in our `Statuses Saver` folders. */
+data class SavedItem(
+    val uri: Uri,
+    val name: String,
+    val kind: MediaKind,
+    val mimeType: String,
+    /** When it was saved (or taken, if MediaStore knows), in epoch millis. */
+    val dateMillis: Long,
+) {
+    val isVideo: Boolean get() = kind == MediaKind.Video
+}

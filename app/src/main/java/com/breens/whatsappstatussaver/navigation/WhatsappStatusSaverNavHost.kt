@@ -51,7 +51,10 @@ fun WhatsappStatusSaverNavHost(
         }
 
         composable<SavedRoute> {
-            SavedScreen()
+            SavedScreen(
+                playVideo = { uri -> navHostController.navigate(VideoRoute(uri = uri.toString())) },
+                onSelectionModeChange = onSelectionModeChange,
+            )
         }
 
         composable<SettingsRoute> {
