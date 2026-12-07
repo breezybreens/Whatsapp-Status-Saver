@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
+import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -45,6 +46,13 @@ class PreferenceRepositoryImpl @Inject constructor(
     override suspend fun setAnalyticsEnabled(enabled: Boolean) {
         dataStore.edit { it[PreferencesKeys.ANALYTICS_ENABLED] = enabled }
     }
+
+    override fun themeMode(): Flow<ThemeMode> =
+        dataStore.data.map { ThemeMode.fromKey(it[PreferencesKeys.THEME_MODE]) }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[PreferencesKeys.THEME_MODE] = mode.key }
+    }
 }
 
 object PreferencesKeys {
@@ -52,6 +60,7 @@ object PreferencesKeys {
     val LEGACY_URI = stringPreferencesKey("uri")
     val IS_ONBOARDED_COMPLETED = booleanPreferencesKey("is_onboarded")
     val ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
+    val THEME_MODE = stringPreferencesKey("theme_mode")
 
     fun treeUri(app: WhatsAppApp) = stringPreferencesKey("tree_uri_${app.analyticsKey}")
 }

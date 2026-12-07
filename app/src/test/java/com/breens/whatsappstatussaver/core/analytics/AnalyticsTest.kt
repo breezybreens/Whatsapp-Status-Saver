@@ -37,6 +37,13 @@ class AnalyticsTest {
     }
 
     @Test
+    fun `setting changed names the setting and value`() {
+        val event = Events.settingChanged("theme", "dark")
+        assertEquals("setting_changed", event.name)
+        assertEquals(mapOf("setting" to "theme", "value" to "dark"), event.properties)
+    }
+
+    @Test
     fun `composite forwards to every tracker`() {
         val a = RecordingTracker()
         val b = RecordingTracker()

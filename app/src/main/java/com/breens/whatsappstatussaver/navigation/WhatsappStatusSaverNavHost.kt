@@ -1,86 +1,65 @@
 package com.breens.whatsappstatussaver.navigation
 
-import android.net.Uri
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
 import com.breens.whatsappstatussaver.onboarding.OnboardingScreen
-import com.breens.whatsappstatussaver.player.domain.Video
-import com.breens.whatsappstatussaver.player.domain.VideoType
 import com.breens.whatsappstatussaver.player.presentation.PreviewVideoScreen
+import com.breens.whatsappstatussaver.saved.SavedScreen
 import com.breens.whatsappstatussaver.settings.SettingsScreen
 import com.breens.whatsappstatussaver.statuses.presentation.StatusesScreen
 import com.breens.whatsappstatussaver.statuses.presentation.StatusesViewModel
-import com.google.gson.Gson
 
 @Composable
 fun WhatsappStatusSaverNavHost(
     navHostController: NavHostController,
-    startDestination: String,
+    startDestination: Any,
+    modifier: Modifier = Modifier,
     statusesViewModel: StatusesViewModel = hiltViewModel(),
 ) {
     NavHost(
         navController = navHostController,
         startDestination = startDestination,
-        enterTransition = {
-            slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                animationSpec = tween(700),
-            )
-        },
-        exitTransition = {
-            slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Right,
-                animationSpec = tween(700),
-            )
-        },
+        modifier = modifier,
+        enterTransition = { fadeIn() },
+        exitTransition = { fadeOut() },
     ) {
-        composable(route = Screen.StatusesScreen.route) {
-            StatusesScreen(
-                viewModel = statusesViewModel,
-                playVideo = {
-                    val video = Video(videoUri = it.toString())
-                    val json = Uri.encode(Gson().toJson(video))
-                    navHostController.navigate(
-                        route = "preview_video/$json",
-                    )
-                }
-            )
-        }
-
-        composable(route = Screen.OnboardingScreen.route) {
+        composable<OnboardingRoute> {
             OnboardingScreen(
                 navigateToStatusScreen = {
-                    navHostController.navigate(route = Screen.StatusesScreen.route) {
+                    navHostController.navigate(StatusesRoute) {
                         // Back from Statuses should leave the app, not return to onboarding.
-                        popUpTo(Screen.OnboardingScreen.route) { inclusive = true }
+                        popUpTo<OnboardingRoute> { inclusive = true }
                     }
                 },
             )
         }
 
-        composable(
-            route = Screen.PreviewVideoScreen.route,
-            arguments = listOf(navArgument("video") { type = VideoType() })
-        ) { backStackEntry ->
-            PreviewVideoScreen(
-                video = backStackEntry.arguments?.getParcelable("video"),
-                navigateBack = {
-                    navHostController.popBackStack()
-                }
+        composable<StatusesRoute> {
+            StatusesScreen(
+                viewModel = statusesViewModel,
+                playVideo = { uri -> navHostController.navigate(VideoRoute(uri = uri.toString())) },
             )
         }
 
-        composable(route = Screen.SettingsScreen.route) {
-            SettingsScreen(
-                navigateBack = {
-                    navHostController.popBackStack()
-                }
+        composable<SavedRoute> {
+            SavedScreen()
+        }
+
+        composable<SettingsRoute> {
+            SettingsScreen()
+        }
+
+        composable<VideoRoute> { backStackEntry ->
+            PreviewVideoScreen(
+                videoUri = backStackEntry.toRoute<VideoRoute>().uri,
+                navigateBack = { navHostController.popBackStack() },
             )
         }
     }

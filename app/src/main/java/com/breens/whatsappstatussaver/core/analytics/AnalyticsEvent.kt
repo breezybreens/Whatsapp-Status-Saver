@@ -50,6 +50,9 @@ object Events {
     fun mediaShared(kind: MediaKind, surface: Surface) =
         event("media_shared", "kind" to kind.analyticsKey, "surface" to surface.key)
 
+    fun settingChanged(setting: String, value: Any) =
+        event("setting_changed", "setting" to setting, "value" to value)
+
     private fun event(name: String, vararg properties: Pair<String, Any?>) = AnalyticsEvent(
         name = name,
         properties = properties.mapNotNull { (key, value) -> value?.let { key to it } }.toMap(),
@@ -61,4 +64,5 @@ object SuperProperties {
     const val APP_VERSION = "app_version"
     const val ANDROID_API = "android_api"
     const val SOURCES = "sources"
+    const val THEME = "theme"
 }

@@ -28,7 +28,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.breens.whatsappstatussaver.R
-import com.breens.whatsappstatussaver.theme.WhatsappStatusSaverTheme
 
 @Composable
 fun OnboardingScreen(
@@ -37,14 +36,12 @@ fun OnboardingScreen(
 ) {
     LaunchedEffect(Unit) { downloadingOnboardingScreenViewModel.onOnboardingShown() }
 
-    WhatsappStatusSaverTheme {
-        OnBoardingScreenContent(
-            setIsOnboardingCompleted = {
-                downloadingOnboardingScreenViewModel.setIsOnboardingCompleted(it)
-            },
-            navigateToStatusScreen = navigateToStatusScreen
-        )
-    }
+    OnBoardingScreenContent(
+        setIsOnboardingCompleted = {
+            downloadingOnboardingScreenViewModel.setIsOnboardingCompleted(it)
+        },
+        navigateToStatusScreen = navigateToStatusScreen
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -21,4 +21,20 @@ interface PreferencesRepository {
     fun analyticsEnabled(): Flow<Boolean>
 
     suspend fun setAnalyticsEnabled(enabled: Boolean)
+
+    fun themeMode(): Flow<ThemeMode>
+
+    suspend fun setThemeMode(mode: ThemeMode)
+}
+
+/** Settings › Appearance › Theme. [System] follows the phone's dark mode setting. */
+enum class ThemeMode(val key: String) {
+    System("system"),
+    Light("light"),
+    Dark("dark"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): ThemeMode = entries.firstOrNull { it.key == key } ?: System
+    }
 }
