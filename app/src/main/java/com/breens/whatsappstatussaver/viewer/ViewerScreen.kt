@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +67,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -177,6 +179,7 @@ private fun Viewer(onClose: () -> Unit, viewModel: ViewerViewModel) {
     val currentZoomed = zoomStates.getOrPut(pagerState.currentPage) { ZoomState() }.isZoomed
 
     BackHandler(onBack = onClose)
+    val toggleLabel = stringResource(if (state.chromeVisible) R.string.viewer_hide_controls else R.string.viewer_show_controls)
 
     Box(
         Modifier
@@ -204,6 +207,8 @@ private fun Viewer(onClose: () -> Unit, viewModel: ViewerViewModel) {
             Box(
                 Modifier
                     .fillMaxSize()
+                    // Tapping the photo toggles the controls; TalkBack needs it as an action.
+                    .semantics { onClick(label = toggleLabel) { viewModel.toggleChrome(); true } }
                     .viewerGestures(
                         zoom = zoom,
                         zoomable = !item.isVideo,
@@ -466,12 +471,13 @@ private fun ThumbnailStrip(items: List<ViewerItem>, page: Int, onPick: (Int) -> 
             val label = stringResource(R.string.viewer_item, index + 1)
             Box(
                 Modifier
-                    .width(44.dp)
-                    .height(56.dp)
+                    // 48 dp wide: the minimum touch target (spec 2.1 R7); the prototype drew 44.
+                    .width(48.dp)
+                    .height(60.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .border(2.dp, if (selected) JengaTheme.colors.brand else Color.Transparent, RoundedCornerShape(8.dp))
                     .alpha(if (selected) 1f else 0.6f)
-                    .clickable(role = Role.Button) { onPick(index) }
+                    .selectable(selected = selected, role = Role.Tab) { onPick(index) }
                     .semantics { contentDescription = label },
             ) {
                 JengaImage(

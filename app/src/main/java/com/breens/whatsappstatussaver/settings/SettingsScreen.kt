@@ -17,6 +17,11 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -31,6 +36,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.breens.whatsappstatussaver.BuildConfig
 import com.breens.whatsappstatussaver.R
+import com.breens.whatsappstatussaver.core.locale.AppLanguage
 import com.breens.whatsappstatussaver.core.model.MediaKind
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.core.save.SaveNaming
@@ -39,7 +45,9 @@ import io.github.joelkanyi.jenga.component.card.JengaCard
 import io.github.joelkanyi.jenga.component.card.JengaCardVariant
 import io.github.joelkanyi.jenga.component.divider.JengaDivider
 import io.github.joelkanyi.jenga.component.icon.JengaIcon
+import io.github.joelkanyi.jenga.component.feedback.JengaBottomSheet
 import io.github.joelkanyi.jenga.component.list.JengaListItem
+import io.github.joelkanyi.jenga.component.list.JengaRadioListItem
 import io.github.joelkanyi.jenga.component.selection.JengaToggle
 import io.github.joelkanyi.jenga.component.tabs.JengaSegmentedControl
 import io.github.joelkanyi.jenga.component.text.JengaText
@@ -61,6 +69,20 @@ fun SettingsScreen(
 
     val context = LocalContext.current
     val spacing = JengaTheme.spacing
+    var choosingLanguage by rememberSaveable { mutableStateOf(false) }
+    // Read on each composition: the activity is recreated when the language changes.
+    val language = AppLanguage.current()
+
+    if (choosingLanguage) {
+        LanguageSheet(
+            current = language,
+            onPick = {
+                choosingLanguage = false
+                viewModel.setLanguage(it)
+            },
+            onDismiss = { choosingLanguage = false },
+        )
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -97,6 +119,15 @@ fun SettingsScreen(
 
         item {
             SettingsGroup(title = stringResource(R.string.settings_storage)) {
+                JengaListItem(
+                    headline = stringResource(R.string.settings_language),
+                    supporting = language.label(),
+                    onClick = { choosingLanguage = true },
+                    trailingContent = {
+                        JengaIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+                    },
+                )
+                JengaDivider()
                 JengaListItem(
                     headline = stringResource(R.string.settings_whatsapp_apps),
                     supporting = readApps?.let { appsSummary(context, it) },
@@ -169,6 +200,30 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+}
+
+@Composable
+private fun AppLanguage.label(): String = endonym ?: stringResource(R.string.settings_language_system)
+
+@Composable
+private fun LanguageSheet(current: AppLanguage, onPick: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
+    JengaBottomSheet(onDismissRequest = onDismiss) {
+        JengaText(
+            text = stringResource(R.string.settings_language),
+            style = JengaTheme.typography.titleLarge,
+            modifier = Modifier
+                .padding(horizontal = JengaTheme.spacing.md, vertical = JengaTheme.spacing.sm)
+                .semantics { heading() },
+        )
+        AppLanguage.entries.forEach { language ->
+            JengaRadioListItem(
+                headline = language.label(),
+                selected = language == current,
+                onClick = { onPick(language) },
+            )
+        }
+        Spacer(Modifier.navigationBarsPadding().padding(bottom = JengaTheme.spacing.md))
     }
 }
 

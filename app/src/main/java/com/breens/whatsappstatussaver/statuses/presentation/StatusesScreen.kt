@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -111,7 +112,7 @@ fun StatusesScreen(
 
     val currentOpenViewer by rememberUpdatedState(openViewer)
     // Resolve effect copy against the current configuration (language).
-    val resources = context.resources
+    val resources = LocalResources.current
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
             when (effect) {

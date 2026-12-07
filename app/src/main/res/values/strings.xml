@@ -14,9 +14,8 @@
     <string name="statuses_tab_videos">Videos %1$d</string>
     <string name="statuses_tab_saved">Saved</string>
     <string name="statuses_filter_all">All apps</string>
-    <string name="statuses_filter_whatsapp">WhatsApp</string>
-    <string name="statuses_filter_business">Business</string>
-    <string name="statuses_filter_label">Show statuses from: %1$s</string>
+    <string name="statuses_filter_whatsapp" translatable="false">WhatsApp</string>
+    <string name="statuses_filter_business" translatable="false">Business</string>
     <string name="statuses_select">Select items</string>
     <string name="statuses_cancel_selection">Cancel selection</string>
     <string name="statuses_group_today">Today</string>
@@ -103,7 +102,9 @@
     <string name="settings_send_feedback">Send feedback</string>
     <string name="settings_feedback_subject">Statuses Saver feedback</string>
     <string name="settings_privacy_policy">Privacy policy</string>
-    <string name="settings_storage">WhatsApp &amp; storage</string>
+    <string name="settings_storage">Language &amp; storage</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Phone\'s language</string>
     <string name="settings_whatsapp_apps">WhatsApp apps</string>
     <string name="settings_apps_both">WhatsApp + Business</string>
     <string name="settings_apps_none">None yet</string>
@@ -113,7 +114,7 @@
     <string name="settings_usage_data">Share anonymous usage data</string>
     <string name="settings_usage_data_body">Helps us find bugs and see which features get used. Never includes your photos, videos or contacts.</string>
     <string name="settings_rate">Rate on Google Play</string>
-    <string name="settings_feedback_body">\n\n—\nApp %1$s · %2$s · Android %3$s</string>
+    <string name="settings_feedback_body" translatable="false">\n\n—\nApp %1$s · %2$s · Android %3$s</string>
     <string name="settings_version">Version %1$s</string>
     <string name="time_just_now">Just now</string>
 
@@ -129,11 +130,13 @@
     <string name="viewer_mute">Mute</string>
     <string name="viewer_unmute">Unmute</string>
     <string name="viewer_item">Item %1$d</string>
+    <string name="viewer_show_controls">Show controls</string>
+    <string name="viewer_hide_controls">Hide controls</string>
 
     <!-- App names -->
-    <string name="app_whatsapp">WhatsApp</string>
-    <string name="app_business">Business</string>
-    <string name="app_whatsapp_business">WhatsApp Business</string>
+    <string name="app_whatsapp" translatable="false">WhatsApp</string>
+    <string name="app_business" translatable="false">Business</string>
+    <string name="app_whatsapp_business" translatable="false">WhatsApp Business</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Keep the statuses you love</string>

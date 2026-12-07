@@ -30,33 +30,34 @@ fun StatusesSaverTheme(
     content: @Composable () -> Unit,
 ) {
     val dark = mode.isDark()
-    val colors = if (dark) {
-        Brand.darkColors().copy(
-            brand = Color(0xFF3DD6A3),
-            onBrand = Color(0xFF04261B),
-            brandSubtle = Color(0xFF12352B),
-            onBrandSubtle = Color(0xFF9BEDD2),
-            background = Color(0xFF0E1312),
-            surface = Color(0xFF171E1C),
-            surfaceVariant = Color(0xFF222B28),
-            surfaceSunk = Color(0xFF222B28),
-            border = Color(0xFF2A3431),
-        )
-    } else {
-        Brand.lightColors().copy(
-            brand = Color(0xFF0B7A5C),
-            onBrand = Color.White,
-            brandSubtle = Color(0xFFE1F2EB),
-            onBrandSubtle = Color(0xFF0A5E47),
-            background = Color(0xFFF6F8F7),
-            surface = Color.White,
-            surfaceVariant = Color(0xFFE9EEEC),
-            surfaceSunk = Color(0xFFE9EEEC),
-            border = Color(0xFFE1E6E4),
-        )
-    }
+    val colors = if (dark) darkPalette() else lightPalette()
     JengaTheme(brand = Brand, darkTheme = dark, colors = colors, content = content)
 }
+
+/** The palettes are `internal` so `ThemeContrastTest` can check them. */
+internal fun darkPalette() = Brand.darkColors().copy(
+    brand = Color(0xFF3DD6A3),
+    onBrand = Color(0xFF04261B),
+    brandSubtle = Color(0xFF12352B),
+    onBrandSubtle = Color(0xFF9BEDD2),
+    background = Color(0xFF0E1312),
+    surface = Color(0xFF171E1C),
+    surfaceVariant = Color(0xFF222B28),
+    surfaceSunk = Color(0xFF222B28),
+    border = Color(0xFF2A3431),
+)
+
+internal fun lightPalette() = Brand.lightColors().copy(
+    brand = Color(0xFF0B7A5C),
+    onBrand = Color.White,
+    brandSubtle = Color(0xFFE1F2EB),
+    onBrandSubtle = Color(0xFF0A5E47),
+    background = Color(0xFFF6F8F7),
+    surface = Color.White,
+    surfaceVariant = Color(0xFFE9EEEC),
+    surfaceSunk = Color(0xFFE9EEEC),
+    border = Color(0xFFE1E6E4),
+)
 
 /** Whether [this] mode resolves to dark right now. */
 @Composable

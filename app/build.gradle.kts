@@ -44,6 +44,11 @@ android {
         }
     }
 
+    // Per-app language (spec 2.1 R8): AGP writes locales_config.xml from the values-* folders.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN_DEBUG")}\"")
@@ -81,6 +86,7 @@ kotlin {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)

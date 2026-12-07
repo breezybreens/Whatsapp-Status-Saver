@@ -6,6 +6,7 @@ import com.breens.whatsappstatussaver.core.access.AccessState
 import com.breens.whatsappstatussaver.core.access.StatusAccess
 import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.Events
+import com.breens.whatsappstatussaver.core.locale.AppLanguage
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
@@ -51,6 +52,12 @@ class SettingsViewModel @Inject constructor(
         if (mode == themeMode.value) return
         analytics.track(Events.settingChanged(setting = "theme", value = mode.key))
         viewModelScope.launch { preferencesRepository.setThemeMode(mode) }
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        if (language == AppLanguage.current()) return
+        analytics.track(Events.settingChanged(setting = "language", value = language.analyticsKey))
+        AppLanguage.apply(language)
     }
 
     fun setAnalyticsEnabled(enabled: Boolean) {

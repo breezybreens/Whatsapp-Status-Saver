@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -38,7 +39,7 @@ class StatusAccessImpl @Inject constructor(
             fallbackDirectory = legacyDirs.first().absolutePath,
         )
         when (decision) {
-            is AccessDecision.UseTree -> AccessState.Granted(app, StatusLocation.Tree(Uri.parse(decision.treeUri)))
+            is AccessDecision.UseTree -> AccessState.Granted(app, StatusLocation.Tree(decision.treeUri.toUri()))
             is AccessDecision.UseDirectory -> AccessState.Granted(app, StatusLocation.Directory(decision.path))
             AccessDecision.AskForFolder -> AccessState.NeedsGrant(app, AccessRequest.FolderPicker(pickerUri(app)))
             AccessDecision.AskForPermission -> AccessState.NeedsGrant(app, AccessRequest.RuntimePermissions(storagePermissions))
@@ -70,7 +71,7 @@ class StatusAccessImpl @Inject constructor(
     override suspend fun forget(app: WhatsAppApp) {
         val saved = preferences.treeUri(app) ?: return
         runCatching {
-            context.contentResolver.releasePersistableUriPermission(Uri.parse(saved), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.contentResolver.releasePersistableUriPermission(saved.toUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         preferences.setTreeUri(app, null)
     }
@@ -78,7 +79,7 @@ class StatusAccessImpl @Inject constructor(
     /** 1.x stored one tree URI under a shared key. Keep it if it is still a valid WhatsApp grant. */
     private suspend fun migrateLegacyTree() {
         val legacy = preferences.legacyTreeUri() ?: return
-        val treeId = runCatching { DocumentsContract.getTreeDocumentId(Uri.parse(legacy)) }.getOrNull()
+        val treeId = runCatching { DocumentsContract.getTreeDocumentId(legacy.toUri()) }.getOrNull()
         val app = treeId?.let(StatusFolders::appForTree)
         if (app != null && preferences.treeUri(app) == null && isStillGranted(legacy)) {
             preferences.setTreeUri(app, legacy)
