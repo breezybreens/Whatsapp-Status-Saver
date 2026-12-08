@@ -57,12 +57,6 @@ fun secret(name: String): String =
         ?: localProperties.getProperty(name)
         ?: ""
 
-/**
- * New-status notifications (spec 2.7) are an experiment for the internal test track.
- * On in debug builds; release builds turn it on with -PfeatureStatusWatcher=true.
- */
-val statusWatcherInRelease = providers.gradleProperty("featureStatusWatcher").orNull.toBoolean()
-
 android {
     namespace = "com.breens.whatsappstatussaver"
     // 37.1: Compose 1.13 (BOM 2026.12) needs the API 37 minor release. targetSdk stays 35.
@@ -95,11 +89,9 @@ android {
             // Installs next to the Play Store app, as "Status Saver Dev" (src/debug/res).
             applicationIdSuffix = ".debug"
             buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN_DEBUG")}\"")
-            buildConfigField("boolean", "FEATURE_STATUS_WATCHER", "true")
         }
         release {
             buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN")}\"")
-            buildConfigField("boolean", "FEATURE_STATUS_WATCHER", "$statusWatcherInRelease")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -173,6 +165,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.config)
     implementation(libs.mixpanel)
 
     testImplementation(libs.junit)

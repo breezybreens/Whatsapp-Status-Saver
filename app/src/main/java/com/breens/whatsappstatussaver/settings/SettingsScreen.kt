@@ -75,6 +75,7 @@ fun SettingsScreen(
     val analyticsEnabled by viewModel.analyticsEnabled.collectAsStateWithLifecycle()
     val readApps by viewModel.readApps.collectAsStateWithLifecycle()
     val notifyEnabled by viewModel.notifyEnabled.collectAsStateWithLifecycle()
+    val watcherOffered by viewModel.watcherOffered.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshApps() }
 
     val context = LocalContext.current
@@ -127,7 +128,7 @@ fun SettingsScreen(
             }
         }
 
-        if (BuildConfig.FEATURE_STATUS_WATCHER) {
+        if (watcherOffered) {
             item {
                 SettingsGroup(title = stringResource(R.string.settings_new_statuses)) {
                     NotifyRow(enabled = notifyEnabled, onChange = viewModel::setNotifyEnabled)

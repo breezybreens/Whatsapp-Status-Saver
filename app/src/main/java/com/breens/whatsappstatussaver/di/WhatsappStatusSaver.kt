@@ -14,6 +14,7 @@ import coil3.video.VideoFrameDecoder
 import com.breens.whatsappstatussaver.BuildConfig
 import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.SuperProperties
+import com.breens.whatsappstatussaver.core.flags.FeatureFlags
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import com.breens.whatsappstatussaver.watcher.StatusNotifier
 import com.breens.whatsappstatussaver.watcher.StatusWatchService
@@ -42,6 +43,8 @@ class WhatsappStatusSaver : Application(), SingletonImageLoader.Factory, Configu
 
     @Inject lateinit var watcherScheduler: WatcherScheduler
 
+    @Inject lateinit var flags: FeatureFlags
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -61,11 +64,21 @@ class WhatsappStatusSaver : Application(), SingletonImageLoader.Factory, Configu
         startStatusWatcher()
     }
 
-    /** New-status notifications (spec 2.7): keep the background checks in step with the setting. */
+    /**
+     * New-status notifications (spec 2.7): keep the background checks in step with the setting.
+     * Remote Config decides whether the feature is offered at all. When it isn't, the background
+     * checks stop but the user's setting is kept, so turning the flag back on restores it.
+     */
     private fun startStatusWatcher() {
-        if (!BuildConfig.FEATURE_STATUS_WATCHER) return
-        notifier.createChannels()
         appScope.launch {
+            val offered = flags.statusWatcherEnabled()
+            analytics.setSuperProperties(mapOf(SuperProperties.WATCHER_OFFERED to offered))
+            if (!offered) {
+                watcherScheduler.sync(false)
+                StatusWatchService.stop(this@WhatsappStatusSaver, reason = "flag_off")
+                return@launch
+            }
+            notifier.createChannels()
             preferences.notifyEnabled().distinctUntilChanged().collect { on ->
                 analytics.setSuperProperties(mapOf(SuperProperties.NOTIFY_ENABLED to on))
                 watcherScheduler.sync(on)
@@ -74,7 +87,8 @@ class WhatsappStatusSaver : Application(), SingletonImageLoader.Factory, Configu
         }
         // Statuses already in the folders when the app opens show up in the grid; record them so
         // they don't trigger a notification later. Not on leaving the app: a status viewed in
-        // WhatsApp right after could be recorded before we notify about it.
+        // WhatsApp right after could be recorded before we notify about it. Both checks below
+        // include the flag (StatusWatcher.isOn).
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {
