@@ -2,7 +2,10 @@ package com.breens.whatsappstatussaver.navigation
 
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.os.Process
+import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -47,6 +50,10 @@ import io.github.joelkanyi.jenga.component.navigation.JengaNavigationBarItem
 import io.github.joelkanyi.jenga.component.scaffold.JengaScaffold
 import kotlin.reflect.KClass
 
+/** Length of the animated splash icon (res/drawable/splash_icon_animated.xml). */
+private const val SPLASH_ICON_MS = 800L
+private const val SPLASH_EXIT_MS = 200L
+
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
@@ -56,7 +63,25 @@ class MainActivity : AppCompatActivity() {
         // Must run before super.onCreate() (required since core-splashscreen 1.2).
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        splashScreen.setKeepOnScreenCondition { mainViewModel.startState.value == null }
+        val coldStart = savedInstanceState == null
+        splashScreen.setKeepOnScreenCondition {
+            mainViewModel.startState.value == null || (coldStart && splashIconAnimating())
+        }
+        // Fade out instead of cutting from the icon to the app. The icon gets its own fade: on
+        // Android 12+ it draws on a separate surface that ignores the splash view's alpha.
+        splashScreen.setOnExitAnimationListener { provider ->
+            provider.iconView.animate()
+                .alpha(0f)
+                .scaleX(0.9f)
+                .scaleY(0.9f)
+                .setDuration(SPLASH_EXIT_MS)
+                .start()
+            provider.view.animate()
+                .alpha(0f)
+                .setDuration(SPLASH_EXIT_MS)
+                .withEndAction { provider.remove() }
+                .start()
+        }
         if (savedInstanceState == null) {
             val fromNotification = handleNotificationIntent(intent)
             mainViewModel.trackAppOpened(source = if (fromNotification) "notification" else "launcher")
@@ -96,6 +121,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Returns true if [intent] came from a new-status notification's Open or View button. */
+    /**
+     * True while the animated splash icon (Android 12+) may still be playing on a cold start, so a
+     * quick launch doesn't cut it off halfway. Counts from process start, when the system shows the
+     * splash; on a warm start the process is older and this is false straight away.
+     */
+    private fun splashIconAnimating(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            SystemClock.uptimeMillis() - Process.getStartUptimeMillis() < SPLASH_ICON_MS
+
     private fun handleNotificationIntent(intent: Intent): Boolean {
         val target = intent.getStringExtra(NotificationIntents.EXTRA_TARGET) ?: return false
         intent.getStringExtra(NotificationIntents.EXTRA_ANALYTICS_ACTION)?.let(mainViewModel::trackNotificationAction)

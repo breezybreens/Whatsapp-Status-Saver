@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Animated splash icon (Android 12+, about 750 ms): the icon pops in, the ring segments draw in turn
+     while the ring turns into place, then the arrow drops in. Older versions use the static logo. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="90dp"
+            android:height="90dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group android:name="pop" android:pivotX="54" android:pivotY="54" android:scaleX="0" android:scaleY="0">
+                <path android:pathData="M33.75,9 H74.25 A24.75,24.75 0 0,1 99,33.75 V74.25 A24.75,24.75 0 0,1 74.25,99 H33.75 A24.75,24.75 0 0,1 9,74.25 V33.75 A24.75,24.75 0 0,1 33.75,9 Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:type="linear"
+                            android:startX="9"
+                            android:startY="9"
+                            android:endX="99"
+                            android:endY="99">
+                            <item android:offset="0" android:color="#FF13976F" />
+                            <item android:offset="1" android:color="#FF065742" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+                <group android:name="ring" android:pivotX="54" android:pivotY="54" android:rotation="-90">
+                    <path
+                        android:name="seg0"
+                        android:pathData="M58.643,36.671 A17.94,17.94 0 0,1 71.329,49.357"
+                        android:trimPathEnd="0"
+                        android:strokeColor="#3DD6A3"
+                        android:strokeWidth="3.9"
+                        android:strokeLineCap="round" />
+                    <path
+                        android:name="seg1"
+                        android:pathData="M71.329,58.643 A17.94,17.94 0 0,1 58.643,71.329"
+                        android:trimPathEnd="0"
+                        android:strokeColor="#3DD6A3"
+                        android:strokeWidth="3.9"
+                        android:strokeLineCap="round" />
+                    <path
+                        android:name="seg2"
+                        android:pathData="M49.357,71.329 A17.94,17.94 0 0,1 36.671,58.643"
+                        android:trimPathEnd="0"
+                        android:strokeColor="#3DD6A3"
+                        android:strokeWidth="3.9"
+                        android:strokeLineCap="round" />
+                    <path
+                        android:name="seg3"
+                        android:pathData="M36.671,49.357 A17.94,17.94 0 0,1 49.357,36.671"
+                        android:trimPathEnd="0"
+                        android:strokeColor="#3DD6A3"
+                        android:strokeWidth="3.9"
+                        android:strokeLineCap="round" />
+                </group>
+                <group android:name="arrow" android:translateY="-12">
+                    <path
+                        android:name="arrowPath"
+                        android:pathData="M54,44.25 L54,61.41 M47.37,54.78 L54,61.41 L60.63,54.78"
+                        android:strokeAlpha="0"
+                        android:strokeColor="#FFFFFF"
+                        android:strokeWidth="3.9"
+                        android:strokeLineCap="round"
+                        android:strokeLineJoin="round" />
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="pop">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:startOffset="0"
+                    android:duration="400"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:startOffset="0"
+                    android:duration="400"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="ring">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueFrom="-90"
+                    android:valueTo="0"
+                    android:startOffset="150"
+                    android:duration="550"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="seg0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="trimPathEnd"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:startOffset="150"
+                    android:duration="300"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="seg1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="trimPathEnd"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:startOffset="220"
+                    android:duration="300"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="seg2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="trimPathEnd"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:startOffset="290"
+                    android:duration="300"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="seg3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="trimPathEnd"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:startOffset="360"
+                    android:duration="300"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="arrow">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="translateY"
+                    android:valueFrom="-12"
+                    android:valueTo="0"
+                    android:startOffset="450"
+                    android:duration="300"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="arrowPath">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:startOffset="450"
+                    android:duration="200"
+                    android:interpolator="@android:interpolator/linear" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>
