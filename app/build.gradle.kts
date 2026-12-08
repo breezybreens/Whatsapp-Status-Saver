@@ -8,8 +8,27 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    alias(libs.plugins.google.services)
-    alias(libs.plugins.firebase.crashlytics)
+}
+
+/**
+ * Firebase config (app/google-services.json) isn't in the repo. Without it the Firebase plugins
+ * are skipped and the app runs without Firebase Analytics and Crashlytics, so anyone can build a
+ * debug app. Release builds refuse to build without it, so a release never ships without them.
+ */
+val hasFirebaseConfig = file("google-services.json").exists()
+if (hasFirebaseConfig) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+    apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
+}
+tasks.configureEach {
+    if (name == "preReleaseBuild" && !hasFirebaseConfig) {
+        doFirst {
+            throw GradleException(
+                "app/google-services.json is missing. Release builds need it: download it from the " +
+                    "Firebase console (Project settings › Your apps) or provide it from a CI secret.",
+            )
+        }
+    }
 }
 
 /**

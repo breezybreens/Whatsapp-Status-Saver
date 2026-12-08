@@ -13,3 +13,23 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Secrets: never commit these
+app/google-services.json
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+.env
+.env.*
+
+# Machine-specific IDE files: they can hold device serials and other projects' IDs
+/.idea/appInsightsSettings.xml
+/.idea/deploymentTargetDropDown.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/AndroidProjectSystem.xml
+/.idea/markdown.xml
+/.idea/runConfigurations.xml
+/.idea/studiobot.xml

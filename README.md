@@ -39,13 +39,13 @@
 
 ## What's new in 2.0
 
-| Milestone | What changed | PR |
-|---|---|---|
-| M0: Spike | AGP 9 with built-in Kotlin, Gradle 9.9, version catalog, KSP, Coil 3, and the [Jenga](https://github.com/joelkanyi/jenga) design system | [#9](../../pull/9) |
-| M1: Foundation | Status access through the Storage Access Framework on Android 10+ (storage permission on 7–9), fixes for saving and sharing, and an analytics layer | [#10](../../pull/10) |
-| M2: UI | A full redesign with Jenga: new screens, the viewer, themes, per-app language and an accessibility pass | [#11](../../pull/11) |
-| M3: Watcher | Live new-status notifications with a Save button, permission requests at the moment you turn them on, and battery help for each phone brand | [#14](../../pull/14) |
-| Brand | A new icon (a dashed status ring around a download arrow) and an animated splash screen | [#15](../../pull/15), [#16](../../pull/16) |
+| Milestone | What changed |
+|---|---|
+| M0: Spike | AGP 9 with built-in Kotlin, Gradle 9.9, version catalog, KSP, Coil 3, and the [Jenga](https://github.com/joelkanyi/jenga) design system |
+| M1: Foundation | Status access through the Storage Access Framework on Android 10+ (storage permission on 7–9), fixes for saving and sharing, and an analytics layer |
+| M2: UI | A full redesign with Jenga: new screens, the viewer, themes, per-app language and an accessibility pass |
+| M3: Watcher | Live new-status notifications with a Save button, permission requests at the moment you turn them on, and battery help for each phone brand |
+| Brand | A new icon (a dashed status ring around a download arrow) and an animated splash screen |
 
 ## Tech stack
 
@@ -106,6 +106,8 @@ cd Whatsapp-Status-Saver
 ./gradlew lintDebug            # lint
 ```
 
+**Firebase is optional.** `app/google-services.json` isn't in the repo. Without it, debug builds skip Firebase Analytics and Crashlytics and work normally. To use your own Firebase project, download the file from the Firebase console and put it in `app/`. Release builds won't build without it.
+
 **Optional settings** (in `local.properties`, as Gradle properties or as environment variables):
 
 | Key | What it does |
@@ -116,7 +118,11 @@ cd Whatsapp-Status-Saver
 ## Privacy
 
 - Photos and videos never leave your phone. On Android 10+ the app reads only the status folders you grant it (Android 7–9 use the storage permission). It doesn't request `READ_MEDIA_*` permissions or use Accessibility.
-- Usage analytics are anonymous and can be turned off in **Settings › Share anonymous usage data**.
+- Usage analytics and crash reports are anonymous and can be turned off in **Settings › Share anonymous usage data**.
+
+## Security
+
+Please report security problems privately, as described in [SECURITY.md](SECURITY.md), rather than in a public issue.
 
 ## Contributing
 

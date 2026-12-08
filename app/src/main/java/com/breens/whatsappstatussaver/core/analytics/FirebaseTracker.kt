@@ -2,8 +2,12 @@ package com.breens.whatsappstatussaver.core.analytics
 
 import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 
-class FirebaseTracker(private val firebase: FirebaseAnalytics) : AnalyticsTracker {
+class FirebaseTracker(
+    private val firebase: FirebaseAnalytics,
+    private val crashlytics: FirebaseCrashlytics,
+) : AnalyticsTracker {
 
     override fun track(event: AnalyticsEvent) {
         firebase.logEvent(event.name, event.properties.toBundle())
@@ -14,8 +18,10 @@ class FirebaseTracker(private val firebase: FirebaseAnalytics) : AnalyticsTracke
         properties.forEach { (key, value) -> firebase.setUserProperty(key, value.toString()) }
     }
 
+    /** The "Share anonymous usage data" switch covers crash reports too. */
     override fun setEnabled(enabled: Boolean) {
         firebase.setAnalyticsCollectionEnabled(enabled)
+        crashlytics.isCrashlyticsCollectionEnabled = enabled
     }
 
     private fun Map<String, Any>.toBundle() = Bundle().apply {
