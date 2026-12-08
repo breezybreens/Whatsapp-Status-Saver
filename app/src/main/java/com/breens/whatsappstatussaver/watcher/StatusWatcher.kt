@@ -3,11 +3,11 @@ package com.breens.whatsappstatussaver.watcher
 import android.content.Context
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.breens.whatsappstatussaver.BuildConfig
 import com.breens.whatsappstatussaver.core.access.AccessState
 import com.breens.whatsappstatussaver.core.access.StatusAccess
 import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.Events
+import com.breens.whatsappstatussaver.core.flags.FeatureFlags
 import com.breens.whatsappstatussaver.core.model.StatusItem
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.core.save.SaveNaming
@@ -39,12 +39,13 @@ class StatusWatcher @Inject constructor(
     private val preferences: PreferencesRepository,
     private val notifier: StatusNotifier,
     private val analytics: AnalyticsTracker,
+    private val flags: FeatureFlags,
 ) {
     // Checks from the worker, the live watch and the app can overlap; each reads and writes the snapshot.
     private val mutex = Mutex()
 
-    /** Whether the feature is available in this build and the user turned it on. */
-    suspend fun isOn(): Boolean = BuildConfig.FEATURE_STATUS_WATCHER && preferences.notifyEnabled().first()
+    /** Whether the feature is offered (Remote Config) and the user turned it on. */
+    suspend fun isOn(): Boolean = flags.statusWatcherEnabled() && preferences.notifyEnabled().first()
 
     /**
      * Compares the folders with the last snapshot and notifies about new statuses.

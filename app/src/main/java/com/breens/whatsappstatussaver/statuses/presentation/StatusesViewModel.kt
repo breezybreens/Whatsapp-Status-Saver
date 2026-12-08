@@ -10,13 +10,13 @@ import com.breens.whatsappstatussaver.core.access.AccessState
 import com.breens.whatsappstatussaver.core.access.GrantResult
 import com.breens.whatsappstatussaver.core.access.StatusAccess
 import com.breens.whatsappstatussaver.core.access.StatusFolders
-import com.breens.whatsappstatussaver.BuildConfig
 import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.Events
 import com.breens.whatsappstatussaver.core.analytics.SuperProperties
 import com.breens.whatsappstatussaver.core.analytics.Surface
 import com.breens.whatsappstatussaver.core.design.UiText
+import com.breens.whatsappstatussaver.core.flags.FeatureFlags
 import com.breens.whatsappstatussaver.core.model.MediaKind
 import com.breens.whatsappstatussaver.core.model.StatusItem
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
@@ -55,6 +55,7 @@ class StatusesViewModel @Inject constructor(
     private val analytics: AnalyticsTracker,
     private val viewerQueue: ViewerQueue,
     private val statusWatcher: StatusWatcher,
+    private val flags: FeatureFlags,
 ) : ViewModel() {
 
     private val _statusesScreenUiState = MutableStateFlow(StatusesScreenUiState())
@@ -77,11 +78,13 @@ class StatusesViewModel @Inject constructor(
         preferences.seenIds()
             .onEach { seen -> _statusesScreenUiState.update { it.copy(seenIds = seen) } }
             .launchIn(viewModelScope)
-        if (BuildConfig.FEATURE_STATUS_WATCHER) {
-            combine(preferences.notifyEnabled(), preferences.notifyBannerDismissed()) { on, dismissed -> !on && !dismissed }
-                .onEach { show -> _statusesScreenUiState.update { it.copy(showNotifyBanner = show) } }
-                .launchIn(viewModelScope)
-        }
+        combine(
+            flags.statusWatcher,
+            preferences.notifyEnabled(),
+            preferences.notifyBannerDismissed(),
+        ) { offered, on, dismissed -> offered && !on && !dismissed }
+            .onEach { show -> _statusesScreenUiState.update { it.copy(showNotifyBanner = show) } }
+            .launchIn(viewModelScope)
     }
 
     fun sendEvent(event: StatusesScreenUiEvents) {

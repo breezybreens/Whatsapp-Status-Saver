@@ -94,4 +94,7 @@ object SuperProperties {
     const val SOURCES = "sources"
     const val THEME = "theme"
     const val NOTIFY_ENABLED = "notify_enabled"
+
+    /** Whether Remote Config offers new-status notifications: the A/B test group, for Mixpanel. */
+    const val WATCHER_OFFERED = "watcher_offered"
 }

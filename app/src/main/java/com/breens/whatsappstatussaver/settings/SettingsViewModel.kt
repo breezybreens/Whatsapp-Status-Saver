@@ -6,6 +6,7 @@ import com.breens.whatsappstatussaver.core.access.AccessState
 import com.breens.whatsappstatussaver.core.access.StatusAccess
 import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.Events
+import com.breens.whatsappstatussaver.core.flags.FeatureFlags
 import com.breens.whatsappstatussaver.core.locale.AppLanguage
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
@@ -28,9 +29,14 @@ class SettingsViewModel @Inject constructor(
     private val statusAccess: StatusAccess,
     private val analytics: AnalyticsTracker,
     private val statusWatcher: StatusWatcher,
+    flags: FeatureFlags,
 ) : ViewModel() {
 
-    /** Settings › New statuses (spec 2.7). Only shown when the build has the feature. */
+    /** Whether Settings › New statuses is offered at all (Remote Config, spec 2.7). */
+    val watcherOffered: StateFlow<Boolean> = flags.statusWatcher
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Settings › New statuses (spec 2.7). */
     val notifyEnabled: StateFlow<Boolean> = preferencesRepository.notifyEnabled()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 

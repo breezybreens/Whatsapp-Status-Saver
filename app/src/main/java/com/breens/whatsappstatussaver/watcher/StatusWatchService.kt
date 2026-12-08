@@ -140,7 +140,7 @@ class StatusWatchService : Service() {
             runCatching { ContextCompat.startForegroundService(context, Intent(context, StatusWatchService::class.java)) }
         }
 
-        /** [reason]: off (setting turned off) or user (the notification's Stop button). */
+        /** [reason]: off (setting turned off), user (the notification's Stop button) or flag_off (Remote Config). */
         fun stop(context: Context, reason: String) {
             stopReason = reason
             context.stopService(Intent(context, StatusWatchService::class.java))

@@ -60,6 +60,7 @@
 | **Images and video** | [Coil 3](https://coil-kt.github.io/coil/), [Media3 ExoPlayer](https://developer.android.com/media/media3/exoplayer) |
 | **Background work** | [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) and a `dataSync` foreground service |
 | **Analytics** | Firebase Analytics, Crashlytics and Mixpanel behind a single `AnalyticsTracker`, all of which users can opt out of |
+| **Feature flags** | Firebase Remote Config and A/B Testing, behind a `FeatureFlags` interface |
 | **Other** | Splash Screen API, per-app language (`AppCompatDelegate`) |
 | **Build** | AGP 9.5, Gradle 9.9, version catalog, KSP |
 
@@ -108,12 +109,13 @@ cd Whatsapp-Status-Saver
 
 **Firebase is optional.** The config files aren't in the repo. Each build type reads its own project: `app/src/debug/google-services.json` (dev) and `app/src/release/google-services.json` (prod). A debug build without a config skips Firebase Analytics and Crashlytics and works normally. Debug builds use the package `com.breens.whatsappstatussaver.debug` and the name "Status Saver Dev", so they install next to the Play Store app. To use your own Firebase project, register that package, download the file from the Firebase console and put it in `app/src/debug/`. Release builds won't build without the prod config.
 
+**New-status notifications** are switched on remotely by the Firebase Remote Config parameter `status_watcher_enabled`, which also runs their A/B test. The in-app default is on in debug builds and off in release builds, and builds without Firebase use the default.
+
 **Optional settings** (in `local.properties`, as Gradle properties or as environment variables):
 
 | Key | What it does |
 |---|---|
 | `MIXPANEL_TOKEN_DEBUG` / `MIXPANEL_TOKEN` | Mixpanel tokens for debug and release builds. Leave them blank to turn Mixpanel off. |
-| `-PfeatureStatusWatcher=true` | Turns on new-status notifications in release builds. They're always on in debug builds. |
 
 ## Privacy
 
