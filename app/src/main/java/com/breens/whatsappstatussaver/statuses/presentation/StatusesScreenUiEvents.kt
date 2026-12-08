@@ -26,6 +26,13 @@ sealed interface StatusesScreenUiEvents {
     data object SaveSelected : StatusesScreenUiEvents
     data object ShareSelected : StatusesScreenUiEvents
     data class UndoSave(val uris: List<Uri>) : StatusesScreenUiEvents
+
+    /** The notify banner is on screen; tracked once per screen. */
+    data object NotifyBannerShown : StatusesScreenUiEvents
+
+    /** Notifications are allowed (the screen asked for the permission): turn the feature on. */
+    data object TurnOnNotifications : StatusesScreenUiEvents
+    data object DismissNotifyBanner : StatusesScreenUiEvents
 }
 
 /** One-off effects from the ViewModel to the UI. */

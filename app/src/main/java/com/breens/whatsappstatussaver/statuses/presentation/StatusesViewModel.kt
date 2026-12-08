@@ -10,6 +10,7 @@ import com.breens.whatsappstatussaver.core.access.AccessState
 import com.breens.whatsappstatussaver.core.access.GrantResult
 import com.breens.whatsappstatussaver.core.access.StatusAccess
 import com.breens.whatsappstatussaver.core.access.StatusFolders
+import com.breens.whatsappstatussaver.BuildConfig
 import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.Events
@@ -27,6 +28,7 @@ import com.breens.whatsappstatussaver.core.statuses.StatusRepository
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import com.breens.whatsappstatussaver.viewer.ViewerItem
 import com.breens.whatsappstatussaver.viewer.ViewerQueue
+import com.breens.whatsappstatussaver.watcher.StatusWatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -35,6 +37,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -51,6 +54,7 @@ class StatusesViewModel @Inject constructor(
     private val preferences: PreferencesRepository,
     private val analytics: AnalyticsTracker,
     private val viewerQueue: ViewerQueue,
+    private val statusWatcher: StatusWatcher,
 ) : ViewModel() {
 
     private val _statusesScreenUiState = MutableStateFlow(StatusesScreenUiState())
@@ -67,10 +71,17 @@ class StatusesViewModel @Inject constructor(
 
     private var refreshJob: Job? = null
 
+    private var bannerTracked = false
+
     init {
         preferences.seenIds()
             .onEach { seen -> _statusesScreenUiState.update { it.copy(seenIds = seen) } }
             .launchIn(viewModelScope)
+        if (BuildConfig.FEATURE_STATUS_WATCHER) {
+            combine(preferences.notifyEnabled(), preferences.notifyBannerDismissed()) { on, dismissed -> !on && !dismissed }
+                .onEach { show -> _statusesScreenUiState.update { it.copy(showNotifyBanner = show) } }
+                .launchIn(viewModelScope)
+        }
     }
 
     fun sendEvent(event: StatusesScreenUiEvents) {
@@ -103,6 +114,22 @@ class StatusesViewModel @Inject constructor(
             StatusesScreenUiEvents.SaveSelected -> saveSelected()
             StatusesScreenUiEvents.ShareSelected -> shareSelected()
             is StatusesScreenUiEvents.UndoSave -> undo(event.uris)
+            StatusesScreenUiEvents.NotifyBannerShown -> if (!bannerTracked) {
+                bannerTracked = true
+                analytics.track(Events.notifyBanner("shown"))
+            }
+            StatusesScreenUiEvents.TurnOnNotifications -> {
+                analytics.track(Events.notifyBanner("turn_on"))
+                analytics.track(Events.settingChanged(setting = "notify", value = true))
+                // Hide it now: the setting is saved only after the first folder check.
+                _statusesScreenUiState.update { it.copy(showNotifyBanner = false) }
+                viewModelScope.launch { statusWatcher.setEnabled(true) }
+                message(UiText.Res(R.string.statuses_notify_turned_on))
+            }
+            StatusesScreenUiEvents.DismissNotifyBanner -> {
+                analytics.track(Events.notifyBanner("dismiss"))
+                viewModelScope.launch { preferences.setNotifyBannerDismissed() }
+            }
         }
     }
 

@@ -1,5 +1,6 @@
 package com.breens.whatsappstatussaver.navigation
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
@@ -35,6 +38,7 @@ import androidx.navigation.compose.rememberNavController
 import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.design.StatusesSaverTheme
 import com.breens.whatsappstatussaver.core.design.isDark
+import com.breens.whatsappstatussaver.watcher.NotificationIntents
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.joelkanyi.jenga.component.icon.JengaIcon
 import io.github.joelkanyi.jenga.component.navigation.JengaNavIndicator
@@ -53,7 +57,10 @@ class MainActivity : AppCompatActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         splashScreen.setKeepOnScreenCondition { mainViewModel.startState.value == null }
-        if (savedInstanceState == null) mainViewModel.trackAppOpened()
+        if (savedInstanceState == null) {
+            val fromNotification = handleNotificationIntent(intent)
+            mainViewModel.trackAppOpened(source = if (fromNotification) "notification" else "launcher")
+        }
 
         setContent {
             val startState = mainViewModel.startState.collectAsStateWithLifecycle().value ?: return@setContent
@@ -71,9 +78,32 @@ class MainActivity : AppCompatActivity() {
             }
 
             StatusesSaverTheme(mode = startState.themeMode) {
-                StatusesSaverApp(startDestination = startState.startDestination)
+                StatusesSaverApp(
+                    startDestination = startState.startDestination,
+                    openTab = notificationTarget,
+                    onTabOpened = { notificationTarget = null },
+                )
             }
         }
+    }
+
+    /** Tab a notification asked for (see [NotificationIntents]), until the app has shown it. */
+    private var notificationTarget by mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (handleNotificationIntent(intent)) mainViewModel.trackAppOpened(source = "notification")
+    }
+
+    /** Returns true if [intent] came from a new-status notification's Open or View button. */
+    private fun handleNotificationIntent(intent: Intent): Boolean {
+        val target = intent.getStringExtra(NotificationIntents.EXTRA_TARGET) ?: return false
+        intent.getStringExtra(NotificationIntents.EXTRA_ANALYTICS_ACTION)?.let(mainViewModel::trackNotificationAction)
+        NotificationManagerCompat.from(this).cancel(intent.getIntExtra(NotificationIntents.EXTRA_NOTIFICATION_ID, 0))
+        // Handle it once: a recreated activity gets the same intent back.
+        intent.removeExtra(NotificationIntents.EXTRA_TARGET)
+        notificationTarget = target
+        return true
     }
 }
 
@@ -89,8 +119,18 @@ private enum class TopLevelDestination(
 }
 
 @Composable
-private fun StatusesSaverApp(startDestination: Any) {
+private fun StatusesSaverApp(startDestination: Any, openTab: String?, onTabOpened: () -> Unit) {
     val navController = rememberNavController()
+    LaunchedEffect(openTab) {
+        val tab = when (openTab) {
+            NotificationIntents.TARGET_SAVED -> TopLevelDestination.Saved
+            NotificationIntents.TARGET_STATUSES -> TopLevelDestination.Statuses
+            else -> return@LaunchedEffect
+        }
+        // Only once the app is past onboarding; a notification can't exist before that.
+        if (startDestination == StatusesRoute) navController.navigateToTab(tab)
+        onTabOpened()
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     // The Statuses tab swaps the bottom navigation for its own bar while selecting.
@@ -129,19 +169,21 @@ private fun BottomBar(destination: NavDestination?, navController: NavHostContro
             val label = stringResource(item.labelRes)
             JengaNavigationBarItem(
                 selected = destination.isOn(item.routeClass),
-                onClick = {
-                    navController.navigate(item.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onClick = { navController.navigateToTab(item) },
                 // The label already names the tab; TalkBack would read it twice.
                 icon = { JengaIcon(item.icon, contentDescription = null) },
                 label = label,
                 indicator = JengaNavIndicator.Pill,
             )
         }
+    }
+}
+
+private fun NavHostController.navigateToTab(tab: TopLevelDestination) {
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 

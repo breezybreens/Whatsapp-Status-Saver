@@ -38,6 +38,24 @@ interface PreferencesRepository {
     fun disabledApps(): Flow<Set<WhatsAppApp>>
 
     suspend fun setDisabledApps(apps: Set<WhatsAppApp>)
+
+    /** Settings › New statuses: notify after a status is viewed in WhatsApp (spec 2.7). Off by default. */
+    fun notifyEnabled(): Flow<Boolean>
+
+    suspend fun setNotifyEnabled(enabled: Boolean)
+
+    /** The user closed the "Turn on" banner on the Statuses tab; don't show it again. */
+    fun notifyBannerDismissed(): Flow<Boolean>
+
+    suspend fun setNotifyBannerDismissed()
+
+    /**
+     * Keys of the statuses the watcher saw on its last check (see `NewStatuses`), or null before
+     * its first check. Null means "take a baseline": nothing is new on the first check.
+     */
+    suspend fun watcherSnapshot(): Set<String>?
+
+    suspend fun setWatcherSnapshot(keys: Set<String>?)
 }
 
 /** Settings › Appearance › Theme. [System] follows the phone's dark mode setting. */

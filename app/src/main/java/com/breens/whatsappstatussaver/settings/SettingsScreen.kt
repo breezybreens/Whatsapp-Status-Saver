@@ -3,12 +3,16 @@ package com.breens.whatsappstatussaver.settings
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
@@ -18,10 +22,9 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -41,11 +44,17 @@ import com.breens.whatsappstatussaver.core.model.MediaKind
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.core.save.SaveNaming
 import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
+import com.breens.whatsappstatussaver.watcher.BatteryBrand
+import com.breens.whatsappstatussaver.watcher.notificationsAllowed
+import com.breens.whatsappstatussaver.watcher.rememberTurnOnNotifications
+import com.breens.whatsappstatussaver.watcher.runsUnrestricted
+import io.github.joelkanyi.jenga.component.button.JengaButton
+import io.github.joelkanyi.jenga.component.button.JengaButtonSize
 import io.github.joelkanyi.jenga.component.card.JengaCard
 import io.github.joelkanyi.jenga.component.card.JengaCardVariant
 import io.github.joelkanyi.jenga.component.divider.JengaDivider
-import io.github.joelkanyi.jenga.component.icon.JengaIcon
 import io.github.joelkanyi.jenga.component.feedback.JengaBottomSheet
+import io.github.joelkanyi.jenga.component.icon.JengaIcon
 import io.github.joelkanyi.jenga.component.list.JengaListItem
 import io.github.joelkanyi.jenga.component.list.JengaRadioListItem
 import io.github.joelkanyi.jenga.component.selection.JengaToggle
@@ -65,6 +74,7 @@ fun SettingsScreen(
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val analyticsEnabled by viewModel.analyticsEnabled.collectAsStateWithLifecycle()
     val readApps by viewModel.readApps.collectAsStateWithLifecycle()
+    val notifyEnabled by viewModel.notifyEnabled.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshApps() }
 
     val context = LocalContext.current
@@ -113,6 +123,18 @@ fun SettingsScreen(
                         onSelect = { viewModel.setThemeMode(modes[it]) },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+            }
+        }
+
+        if (BuildConfig.FEATURE_STATUS_WATCHER) {
+            item {
+                SettingsGroup(title = stringResource(R.string.settings_new_statuses)) {
+                    NotifyRow(enabled = notifyEnabled, onChange = viewModel::setNotifyEnabled)
+                    if (notifyEnabled) {
+                        JengaDivider()
+                        BatteryRow()
+                    }
                 }
             }
         }
@@ -199,6 +221,105 @@ fun SettingsScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+    }
+}
+
+/**
+ * "Notify me about new statuses". The switch shows whether notifications will actually appear:
+ * it reads off while Android blocks them, even if the user turned the setting on.
+ */
+@Composable
+private fun NotifyRow(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(notificationsAllowed(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = notificationsAllowed(context) }
+    val turnOn = rememberTurnOnNotifications(
+        onAllowed = {
+            allowed = notificationsAllowed(context)
+            onChange(true)
+        },
+    )
+
+    val checked = enabled && allowed
+    JengaListItem(
+        headline = stringResource(R.string.settings_notify),
+        supporting = stringResource(
+            if (enabled && !allowed) R.string.settings_notify_blocked else R.string.settings_notify_body,
+        ),
+        supportingMaxLines = 3,
+        modifier = Modifier.toggleable(
+            value = checked,
+            role = Role.Switch,
+            onValueChange = { on -> if (on) turnOn() else onChange(false) },
+        ),
+        trailingContent = { JengaToggle(checked = checked, onCheckedChange = null) },
+    )
+}
+
+/** Whether Android may pause the app to save battery, with help per phone brand. */
+@Composable
+private fun BatteryRow() {
+    val context = LocalContext.current
+    var unrestricted by remember { mutableStateOf(runsUnrestricted(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { unrestricted = runsUnrestricted(context) }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
+
+    JengaListItem(
+        headline = stringResource(R.string.settings_battery),
+        supporting = stringResource(if (unrestricted) R.string.settings_battery_ok else R.string.settings_battery_limited),
+        supportingMaxLines = 2,
+        onClick = { showHelp = true },
+        trailingContent = { JengaIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
+    )
+    if (showHelp) {
+        BatteryHelpSheet(onDismiss = { showHelp = false })
+    }
+}
+
+@Composable
+private fun BatteryHelpSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val spacing = JengaTheme.spacing
+    val appName = stringResource(R.string.app_name)
+    JengaBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+        ) {
+            JengaText(
+                text = stringResource(R.string.battery_title),
+                style = JengaTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+            JengaText(text = stringResource(R.string.battery_body, appName), style = JengaTheme.typography.bodyMedium)
+            JengaText(
+                text = stringResource(
+                    when (BatteryBrand.current()) {
+                        BatteryBrand.Samsung -> R.string.battery_steps_samsung
+                        BatteryBrand.Xiaomi -> R.string.battery_steps_xiaomi
+                        BatteryBrand.Transsion -> R.string.battery_steps_transsion
+                        BatteryBrand.Oppo -> R.string.battery_steps_oppo
+                        BatteryBrand.Other -> R.string.battery_steps_other
+                    },
+                    appName,
+                ),
+                style = JengaTheme.typography.titleMedium,
+            )
+            JengaButton(
+                text = stringResource(R.string.battery_open_settings),
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                        )
+                    }
+                    onDismiss()
+                },
+                size = JengaButtonSize.Large,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.navigationBarsPadding())
         }
     }
 }

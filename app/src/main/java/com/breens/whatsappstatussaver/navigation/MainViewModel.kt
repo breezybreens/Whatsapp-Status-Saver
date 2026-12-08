@@ -55,7 +55,12 @@ class MainViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    fun trackAppOpened() {
-        analytics.track(Events.appOpened())
+    fun trackAppOpened(source: String = "launcher") {
+        analytics.track(Events.appOpened(source))
+    }
+
+    /** A notification's Open or View button brought the app forward. */
+    fun trackNotificationAction(action: String) {
+        analytics.track(Events.notificationAction(action))
     }
 }

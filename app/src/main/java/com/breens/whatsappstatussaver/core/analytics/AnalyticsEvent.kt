@@ -58,6 +58,26 @@ object Events {
     fun multiselectUsed(action: String, count: Int) =
         event("multiselect_used", "action" to action, "count" to count)
 
+    /**
+     * [source] is what found the statuses: worker (periodic check) or observer (live watch).
+     * [latencyS] is seconds from the newest file's write to the notification (experiment metric).
+     */
+    fun notificationShown(count: Int, source: String, latencyS: Long? = null) =
+        event("notification_shown", "count" to count, "source" to source, "latency_s" to latencyS)
+
+    /** The "Turn on" banner on the Statuses tab: [action] is shown, turn_on or dismiss (experiment opt-in rate). */
+    fun notifyBanner(action: String) = event("notify_banner", "action" to action)
+
+    /** The live watch started, listening to [folders] status folders. */
+    fun watcherStarted(folders: Int) = event("watcher_started", "folders" to folders)
+
+    /** [reason]: off, user, timeout, no_access or system. */
+    fun watcherStopped(reason: String, minutes: Long) =
+        event("watcher_stopped", "reason" to reason, "minutes" to minutes)
+
+    /** [action] is save, save_all, share, open, view or undo. */
+    fun notificationAction(action: String) = event("notification_action", "action" to action)
+
     fun settingChanged(setting: String, value: Any) =
         event("setting_changed", "setting" to setting, "value" to value)
 
@@ -73,4 +93,5 @@ object SuperProperties {
     const val ANDROID_API = "android_api"
     const val SOURCES = "sources"
     const val THEME = "theme"
+    const val NOTIFY_ENABLED = "notify_enabled"
 }

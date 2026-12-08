@@ -10,6 +10,7 @@ import com.breens.whatsappstatussaver.core.locale.AppLanguage
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
+import com.breens.whatsappstatussaver.watcher.StatusWatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,12 @@ class SettingsViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val statusAccess: StatusAccess,
     private val analytics: AnalyticsTracker,
+    private val statusWatcher: StatusWatcher,
 ) : ViewModel() {
+
+    /** Settings › New statuses (spec 2.7). Only shown when the build has the feature. */
+    val notifyEnabled: StateFlow<Boolean> = preferencesRepository.notifyEnabled()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val themeMode: StateFlow<ThemeMode> = preferencesRepository.themeMode()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.System)
@@ -58,6 +64,13 @@ class SettingsViewModel @Inject constructor(
         if (language == AppLanguage.current()) return
         analytics.track(Events.settingChanged(setting = "language", value = language.analyticsKey))
         AppLanguage.apply(language)
+    }
+
+    /** Call with true only once notifications are allowed; the screen asks for the permission. */
+    fun setNotifyEnabled(enabled: Boolean) {
+        if (enabled == notifyEnabled.value) return
+        analytics.track(Events.settingChanged(setting = "notify", value = enabled))
+        viewModelScope.launch { statusWatcher.setEnabled(enabled) }
     }
 
     fun setAnalyticsEnabled(enabled: Boolean) {

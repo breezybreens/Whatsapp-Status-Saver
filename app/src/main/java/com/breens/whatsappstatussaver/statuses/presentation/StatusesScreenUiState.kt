@@ -45,6 +45,8 @@ data class StatusesScreenUiState(
     val selecting: Boolean = false,
     val selectedIds: Set<String> = emptySet(),
     val isSaving: Boolean = false,
+    /** The "Turn on" banner for new-status notifications (spec 2.7). */
+    val showNotifyBanner: Boolean = false,
     /** Photo open in the temporary full-screen dialog, until the viewer lands (spec 2.2). */
 ) {
     private val inApp: List<StatusItem> = items.filter { appFilter == null || it.app == appFilter }

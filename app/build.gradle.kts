@@ -27,6 +27,12 @@ fun secret(name: String): String =
         ?: localProperties.getProperty(name)
         ?: ""
 
+/**
+ * New-status notifications (spec 2.7) are an experiment for the internal test track.
+ * On in debug builds; release builds turn it on with -PfeatureStatusWatcher=true.
+ */
+val statusWatcherInRelease = providers.gradleProperty("featureStatusWatcher").orNull.toBoolean()
+
 android {
     namespace = "com.breens.whatsappstatussaver"
     // 37.1: Compose 1.13 (BOM 2026.12) needs the API 37 minor release. targetSdk stays 35.
@@ -57,9 +63,11 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN_DEBUG")}\"")
+            buildConfigField("boolean", "FEATURE_STATUS_WATCHER", "true")
         }
         release {
             buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN")}\"")
+            buildConfigField("boolean", "FEATURE_STATUS_WATCHER", "$statusWatcherInRelease")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -93,6 +101,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.documentfile)
@@ -116,6 +125,11 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+
+    // Background status checks (spec 2.7)
+    implementation(libs.androidx.work.runtime)
 
     // Images & video
     implementation(libs.coil.compose)

@@ -74,6 +74,28 @@ class PreferenceRepositoryImpl @Inject constructor(
     override suspend fun setDisabledApps(apps: Set<WhatsAppApp>) {
         dataStore.edit { it[PreferencesKeys.DISABLED_APPS] = apps.mapTo(mutableSetOf()) { app -> app.analyticsKey } }
     }
+
+    override fun notifyEnabled(): Flow<Boolean> =
+        dataStore.data.map { it[PreferencesKeys.NOTIFY_ENABLED] ?: false }
+
+    override suspend fun setNotifyEnabled(enabled: Boolean) {
+        dataStore.edit { it[PreferencesKeys.NOTIFY_ENABLED] = enabled }
+    }
+
+    override fun notifyBannerDismissed(): Flow<Boolean> =
+        dataStore.data.map { it[PreferencesKeys.NOTIFY_BANNER_DISMISSED] ?: false }
+
+    override suspend fun setNotifyBannerDismissed() {
+        dataStore.edit { it[PreferencesKeys.NOTIFY_BANNER_DISMISSED] = true }
+    }
+
+    override suspend fun watcherSnapshot(): Set<String>? = dataStore.data.first()[PreferencesKeys.WATCHER_SNAPSHOT]
+
+    override suspend fun setWatcherSnapshot(keys: Set<String>?) {
+        dataStore.edit { prefs ->
+            if (keys == null) prefs.remove(PreferencesKeys.WATCHER_SNAPSHOT) else prefs[PreferencesKeys.WATCHER_SNAPSHOT] = keys
+        }
+    }
 }
 
 object PreferencesKeys {
@@ -84,6 +106,9 @@ object PreferencesKeys {
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val SEEN_IDS = stringSetPreferencesKey("seen_ids")
     val DISABLED_APPS = stringSetPreferencesKey("disabled_apps")
+    val NOTIFY_ENABLED = booleanPreferencesKey("notify_enabled")
+    val WATCHER_SNAPSHOT = stringSetPreferencesKey("watcher_snapshot")
+    val NOTIFY_BANNER_DISMISSED = booleanPreferencesKey("notify_banner_dismissed")
 
     fun treeUri(app: WhatsAppApp) = stringPreferencesKey("tree_uri_${app.analyticsKey}")
 }
