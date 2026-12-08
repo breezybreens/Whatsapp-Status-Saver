@@ -11,21 +11,32 @@ plugins {
 }
 
 /**
- * Firebase config (app/google-services.json) isn't in the repo. Without it the Firebase plugins
- * are skipped and the app runs without Firebase Analytics and Crashlytics, so anyone can build a
- * debug app. Release builds refuse to build without it, so a release never ships without them.
+ * Firebase config isn't in the repo. Each build type reads its own project:
+ *   app/src/debug/google-services.json    the dev project
+ *   app/src/release/google-services.json  the prod project
+ * A build type without a config runs without Firebase Analytics and Crashlytics, so anyone can
+ * build a debug app. Release builds refuse to build without one, so a release never ships
+ * without crash reports.
  */
-val hasFirebaseConfig = file("google-services.json").exists()
-if (hasFirebaseConfig) {
+fun hasFirebaseConfig(buildType: String) =
+    file("src/$buildType/google-services.json").exists() || file("google-services.json").exists()
+
+val firebaseDebug = hasFirebaseConfig("debug")
+val firebaseRelease = hasFirebaseConfig("release")
+if (firebaseDebug || firebaseRelease) {
     apply(plugin = libs.plugins.google.services.get().pluginId)
     apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
 }
 tasks.configureEach {
-    if (name == "preReleaseBuild" && !hasFirebaseConfig) {
-        doFirst {
+    when {
+        // The plugin fails a build type that has no config; skip it there instead.
+        name == "processDebugGoogleServices" && !firebaseDebug -> enabled = false
+        name == "processReleaseGoogleServices" && !firebaseRelease -> enabled = false
+        name == "preReleaseBuild" && !firebaseRelease -> doFirst {
             throw GradleException(
-                "app/google-services.json is missing. Release builds need it: download it from the " +
-                    "Firebase console (Project settings › Your apps) or provide it from a CI secret.",
+                "app/src/release/google-services.json is missing. Release builds need the prod " +
+                    "Firebase config: download it from the Firebase console (Project settings › " +
+                    "Your apps) or provide it from a CI secret.",
             )
         }
     }
@@ -81,6 +92,8 @@ android {
 
     buildTypes {
         debug {
+            // Installs next to the Play Store app, as "Status Saver Dev" (src/debug/res).
+            applicationIdSuffix = ".debug"
             buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN_DEBUG")}\"")
             buildConfigField("boolean", "FEATURE_STATUS_WATCHER", "true")
         }

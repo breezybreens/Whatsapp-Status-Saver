@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- DRAFT translation, pending native-speaker review in M4 (spec 2.1 R8). -->
 <resources>
-    <string name="app_name">Status Saver</string>
     <string name="nav_statuses">Hali</string>
     <string name="nav_saved">Zilizohifadhiwa</string>
     <string name="nav_settings">Mipangilio</string>

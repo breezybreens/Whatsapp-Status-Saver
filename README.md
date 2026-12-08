@@ -106,7 +106,7 @@ cd Whatsapp-Status-Saver
 ./gradlew lintDebug            # lint
 ```
 
-**Firebase is optional.** `app/google-services.json` isn't in the repo. Without it, debug builds skip Firebase Analytics and Crashlytics and work normally. To use your own Firebase project, download the file from the Firebase console and put it in `app/`. Release builds won't build without it.
+**Firebase is optional.** The config files aren't in the repo. Each build type reads its own project: `app/src/debug/google-services.json` (dev) and `app/src/release/google-services.json` (prod). A debug build without a config skips Firebase Analytics and Crashlytics and works normally. Debug builds use the package `com.breens.whatsappstatussaver.debug` and the name "Status Saver Dev", so they install next to the Play Store app. To use your own Firebase project, register that package, download the file from the Firebase console and put it in `app/src/debug/`. Release builds won't build without the prod config.
 
 **Optional settings** (in `local.properties`, as Gradle properties or as environment variables):
 

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- DRAFT translation, pending native-speaker review in M4 (spec 2.1 R8). -->
 <resources>
-    <string name="app_name">Status Saver</string>
     <string name="nav_statuses">स्टेटस</string>
     <string name="nav_saved">सेव किए गए</string>
     <string name="nav_settings">सेटिंग</string>
