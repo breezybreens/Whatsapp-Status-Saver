@@ -1,0 +1,5 @@
+# Commits that only reformat code. `git blame` on GitHub skips them; to skip them locally too, run:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format the codebase with ktlint
+f29ea3067256abcdafc30f01c453317b59b5c100
