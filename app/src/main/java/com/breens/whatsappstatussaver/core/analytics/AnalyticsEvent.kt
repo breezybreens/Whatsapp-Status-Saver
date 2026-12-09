@@ -7,10 +7,7 @@ import com.breens.whatsappstatussaver.core.model.WhatsAppApp
  * A product analytics event. Names and properties follow docs/SPEC-2.0.md §2.4.
  * Never put file names, URIs or anything that identifies a person in here.
  */
-data class AnalyticsEvent(
-    val name: String,
-    val properties: Map<String, Any> = emptyMap(),
-)
+data class AnalyticsEvent(val name: String, val properties: Map<String, Any> = emptyMap())
 
 /** Where a save or share was started from. */
 enum class Surface(val key: String) { Grid("grid"), Viewer("viewer"), Notification("notification") }
@@ -55,8 +52,7 @@ object Events {
         event("media_reposted", "kind" to kind.analyticsKey, "surface" to surface.key)
 
     /** A bulk action from multi-select: [action] is save, share or delete. */
-    fun multiselectUsed(action: String, count: Int) =
-        event("multiselect_used", "action" to action, "count" to count)
+    fun multiselectUsed(action: String, count: Int) = event("multiselect_used", "action" to action, "count" to count)
 
     /**
      * [source] is what found the statuses: worker (periodic check) or observer (live watch).
@@ -78,8 +74,7 @@ object Events {
     /** [action] is save, save_all, share, open, view or undo. */
     fun notificationAction(action: String) = event("notification_action", "action" to action)
 
-    fun settingChanged(setting: String, value: Any) =
-        event("setting_changed", "setting" to setting, "value" to value)
+    fun settingChanged(setting: String, value: Any) = event("setting_changed", "setting" to setting, "value" to value)
 
     private fun event(name: String, vararg properties: Pair<String, Any?>) = AnalyticsEvent(
         name = name,

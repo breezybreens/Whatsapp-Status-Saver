@@ -37,6 +37,7 @@ fun rememberAccessRequester(
                     // Some trimmed-down ROMs ship without the system file picker.
                     currentOnFolderPicked(null)
                 }
+
                 is AccessRequest.RuntimePermissions -> permissionLauncher.launch(request.permissions.toTypedArray())
             }
         }

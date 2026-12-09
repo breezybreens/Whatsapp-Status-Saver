@@ -17,11 +17,10 @@ import javax.inject.Singleton
 object PreferencesModule {
     @Provides
     @Singleton
-    fun providePreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> {
-        return PreferenceDataStoreFactory.create(
+    fun providePreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
             produceFile = {
                 context.preferencesDataStoreFile("STATUS_SAVER_PREFERENCES")
-            }
+            },
         )
-    }
 }

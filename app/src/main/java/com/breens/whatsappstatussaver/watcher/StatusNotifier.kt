@@ -33,9 +33,7 @@ import kotlinx.coroutines.withContext
 
 /** Posts and updates the "new status" notifications (spec 2.7 R2). */
 @Singleton
-class StatusNotifier @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) {
+class StatusNotifier @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
 
     // Each batch gets its own notification, so an unanswered one isn't replaced by the next.
@@ -44,7 +42,8 @@ class StatusNotifier @Inject constructor(
     /** False when the user blocked our notifications (or hasn't allowed them on Android 13+). */
     fun canNotify(): Boolean {
         val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
         return permitted && manager.areNotificationsEnabled()
     }
 
@@ -74,7 +73,9 @@ class StatusNotifier @Inject constructor(
         val single = statuses.size == 1
 
         val builder = baseBuilder(CHANNEL_NEW, R.drawable.ic_stat_status)
-            .setContentIntent(NotificationIntents.openApp(context, id, id * 10, NotificationIntents.TARGET_STATUSES, "open"))
+            .setContentIntent(
+                NotificationIntents.openApp(context, id, id * 10, NotificationIntents.TARGET_STATUSES, "open"),
+            )
             .setAutoCancel(true)
             .setLargeIcon(thumbnail)
             .addAction(
@@ -93,11 +94,15 @@ class StatusNotifier @Inject constructor(
                 .setContentText(singleBody(first))
                 .addAction(0, context.getString(R.string.notify_action_share), sharePendingIntent(id, first))
             if (first.kind == MediaKind.Image && thumbnail != null) {
-                builder.setStyle(NotificationCompat.BigPictureStyle().bigPicture(thumbnail).bigLargeIcon(null as Bitmap?))
+                builder.setStyle(
+                    NotificationCompat.BigPictureStyle().bigPicture(thumbnail).bigLargeIcon(null as Bitmap?),
+                )
             }
         } else {
             builder
-                .setContentTitle(context.resources.getQuantityString(R.plurals.notify_new_many, statuses.size, statuses.size))
+                .setContentTitle(
+                    context.resources.getQuantityString(R.plurals.notify_new_many, statuses.size, statuses.size),
+                )
                 .setContentText(manyBody(statuses))
         }
         builder.addAction(
@@ -112,7 +117,9 @@ class StatusNotifier @Inject constructor(
     fun watchingNotification(): Notification = baseBuilder(CHANNEL_WATCH, R.drawable.ic_stat_status)
         .setContentTitle(context.getString(R.string.notify_watching_title))
         .setContentText(context.getString(R.string.notify_watching_body))
-        .setContentIntent(NotificationIntents.openApp(context, WATCHING_ID, WATCHING_ID, NotificationIntents.TARGET_STATUSES, "open"))
+        .setContentIntent(
+            NotificationIntents.openApp(context, WATCHING_ID, WATCHING_ID, NotificationIntents.TARGET_STATUSES, "open"),
+        )
         .setOngoing(true)
         .setSilent(true)
         .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -141,7 +148,9 @@ class StatusNotifier @Inject constructor(
         val notification = baseBuilder(CHANNEL_WATCH, R.drawable.ic_stat_saved)
             .setContentTitle(title)
             .setContentText(folders(kinds))
-            .setContentIntent(NotificationIntents.openApp(context, id, id * 10 + 3, NotificationIntents.TARGET_SAVED, "view"))
+            .setContentIntent(
+                NotificationIntents.openApp(context, id, id * 10 + 3, NotificationIntents.TARGET_SAVED, "view"),
+            )
             .setAutoCancel(true)
             .setTimeoutAfter(SAVED_TIMEOUT_MS)
             .addAction(
@@ -166,7 +175,9 @@ class StatusNotifier @Inject constructor(
         val notification = baseBuilder(CHANNEL_WATCH, R.drawable.ic_stat_saved)
             .setContentTitle(context.getString(R.string.notify_already_saved))
             .setContentText(folders(kinds))
-            .setContentIntent(NotificationIntents.openApp(context, id, id * 10 + 3, NotificationIntents.TARGET_SAVED, "view"))
+            .setContentIntent(
+                NotificationIntents.openApp(context, id, id * 10 + 3, NotificationIntents.TARGET_SAVED, "view"),
+            )
             .setAutoCancel(true)
             .setTimeoutAfter(SAVED_TIMEOUT_MS)
             .build()
@@ -177,7 +188,9 @@ class StatusNotifier @Inject constructor(
         val notification = baseBuilder(CHANNEL_NEW, R.drawable.ic_stat_status)
             .setContentTitle(context.getString(R.string.notify_save_failed))
             .setContentText(context.getString(R.string.notify_save_failed_body))
-            .setContentIntent(NotificationIntents.openApp(context, id, id * 10, NotificationIntents.TARGET_STATUSES, "open"))
+            .setContentIntent(
+                NotificationIntents.openApp(context, id, id * 10, NotificationIntents.TARGET_STATUSES, "open"),
+            )
             .setAutoCancel(true)
             .build()
         post(id, notification)
@@ -272,7 +285,9 @@ class StatusNotifier @Inject constructor(
             var sample = 1
             while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= THUMBNAIL_PX) sample *= 2
             val options = BitmapFactory.Options().apply { inSampleSize = sample }
-            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }?.let(::scaled)
+            context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, options)
+            }?.let(::scaled)
         }
     }.getOrNull()
 

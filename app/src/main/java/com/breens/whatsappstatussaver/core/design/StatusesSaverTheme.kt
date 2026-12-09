@@ -7,8 +7,8 @@ import androidx.compose.ui.graphics.Color
 import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
 import io.github.joelkanyi.jenga.foundation.brand.JengaCornerStyle
 import io.github.joelkanyi.jenga.foundation.brand.darkColors
-import io.github.joelkanyi.jenga.foundation.brand.lightColors
 import io.github.joelkanyi.jenga.foundation.brand.jengaBrand
+import io.github.joelkanyi.jenga.foundation.brand.lightColors
 import io.github.joelkanyi.jenga.theme.JengaTheme
 
 /** Brand green (spec 2.1 R1, decision log). Jenga derives the rest of the palette from it. */
@@ -25,10 +25,7 @@ private val Brand = jengaBrand(
  * the brighter `#3DD6A3` accent in dark so it keeps its contrast on dark surfaces.
  */
 @Composable
-fun StatusesSaverTheme(
-    mode: ThemeMode,
-    content: @Composable () -> Unit,
-) {
+fun StatusesSaverTheme(mode: ThemeMode, content: @Composable () -> Unit) {
     val dark = mode.isDark()
     val colors = if (dark) darkPalette() else lightPalette()
     JengaTheme(brand = Brand, darkTheme = dark, colors = colors, content = content)

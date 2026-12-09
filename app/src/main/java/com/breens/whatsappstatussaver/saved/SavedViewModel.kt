@@ -92,19 +92,31 @@ class SavedViewModel @Inject constructor(
     fun send(event: SavedEvent) {
         when (event) {
             SavedEvent.Resume -> load(pull = false)
+
             SavedEvent.Refresh -> load(pull = true)
+
             is SavedEvent.ChangeFilter -> _state.update {
                 it.copy(filter = event.filter, selecting = false, selectedIds = emptySet())
             }
+
             is SavedEvent.TileClicked -> onTileClicked(event.item)
+
             is SavedEvent.TileLongPressed -> _state.update {
                 it.copy(selecting = true, selectedIds = it.selectedIds + event.item.uri.toString())
             }
-            SavedEvent.ToggleSelectionMode -> _state.update { it.copy(selecting = !it.selecting, selectedIds = emptySet()) }
+
+            SavedEvent.ToggleSelectionMode -> _state.update {
+                it.copy(selecting = !it.selecting, selectedIds = emptySet())
+            }
+
             SavedEvent.ExitSelection -> exitSelection()
+
             SavedEvent.ShareSelected -> shareSelected()
+
             SavedEvent.DeleteSelected -> deleteSelected()
+
             is SavedEvent.UndoDelete -> _state.update { it.copy(pendingDeleteIds = it.pendingDeleteIds - event.ids) }
+
             is SavedEvent.CommitDelete -> commitDelete(event.ids)
         }
     }
@@ -131,7 +143,17 @@ class SavedViewModel @Inject constructor(
         val state = _state.value
         if (state.selecting) {
             val id = item.uri.toString()
-            _state.update { it.copy(selectedIds = if (id in it.selectedIds) it.selectedIds - id else it.selectedIds + id) }
+            _state.update {
+                it.copy(
+                    selectedIds = if (id in
+                        it.selectedIds
+                    ) {
+                        it.selectedIds - id
+                    } else {
+                        it.selectedIds + id
+                    },
+                )
+            }
             return
         }
         val visible = state.visible
@@ -156,7 +178,9 @@ class SavedViewModel @Inject constructor(
         val ids = _state.value.selectedIds
         if (ids.isEmpty()) return
         analytics.track(Events.multiselectUsed(action = "delete", count = ids.size))
-        _state.update { it.copy(pendingDeleteIds = it.pendingDeleteIds + ids, selecting = false, selectedIds = emptySet()) }
+        _state.update {
+            it.copy(pendingDeleteIds = it.pendingDeleteIds + ids, selecting = false, selectedIds = emptySet())
+        }
         _effects.trySend(SavedEffect.ShowDeleted(count = ids.size, ids = ids))
     }
 

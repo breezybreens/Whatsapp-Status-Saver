@@ -13,9 +13,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
@@ -24,7 +24,8 @@ import androidx.core.content.ContextCompat
 /** True if our notifications can appear: allowed on Android 13+ and not blocked in system settings. */
 fun notificationsAllowed(context: Context): Boolean {
     val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
     return permitted && NotificationManagerCompat.from(context).areNotificationsEnabled()
 }
 
@@ -88,7 +89,9 @@ fun rememberTurnOnNotifications(onAllowed: () -> Unit, onRefused: () -> Unit = {
                 rationaleBefore = canShowRationale()
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+
             !notificationsAllowed(context) -> allowInSettings()
+
             else -> currentOnAllowed()
         }
     }

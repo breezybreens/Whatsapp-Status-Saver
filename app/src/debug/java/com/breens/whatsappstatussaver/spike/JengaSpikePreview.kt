@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -104,7 +104,11 @@ fun JengaSpikeStatusesScreen(showEmpty: Boolean = false) {
                         onAction = {},
                     )
                 } else {
-                    JengaGrid(columns = 3, horizontalSpace = JengaTheme.spacing.xs, verticalSpace = JengaTheme.spacing.xs) {
+                    JengaGrid(
+                        columns = 3,
+                        horizontalSpace = JengaTheme.spacing.xs,
+                        verticalSpace = JengaTheme.spacing.xs,
+                    ) {
                         repeat(6) {
                             // In the app this is uri.toString(): Jenga passes the string straight to Coil 3,
                             // which resolves content:// and file:// URIs.

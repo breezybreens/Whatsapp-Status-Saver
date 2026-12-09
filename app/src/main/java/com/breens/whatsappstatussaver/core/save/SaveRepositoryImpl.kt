@@ -17,9 +17,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class SaveRepositoryImpl @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) : SaveRepository {
+class SaveRepositoryImpl @Inject constructor(@param:ApplicationContext private val context: Context) : SaveRepository {
 
     override suspend fun save(item: StatusItem): SaveResult = withContext(Dispatchers.IO) {
         try {

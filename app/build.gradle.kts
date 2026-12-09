@@ -31,7 +31,9 @@ tasks.configureEach {
     when {
         // The plugin fails a build type that has no config; skip it there instead.
         name == "processDebugGoogleServices" && !firebaseDebug -> enabled = false
+
         name == "processReleaseGoogleServices" && !firebaseRelease -> enabled = false
+
         name == "preReleaseBuild" && !firebaseRelease -> doFirst {
             throw GradleException(
                 "app/src/release/google-services.json is missing. Release builds need the prod " +
@@ -51,11 +53,10 @@ val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
-fun secret(name: String): String =
-    providers.gradleProperty(name).orNull
-        ?: providers.environmentVariable(name).orNull
-        ?: localProperties.getProperty(name)
-        ?: ""
+fun secret(name: String): String = providers.gradleProperty(name).orNull
+    ?: providers.environmentVariable(name).orNull
+    ?: localProperties.getProperty(name)
+    ?: ""
 
 android {
     namespace = "com.breens.whatsappstatussaver"

@@ -58,7 +58,9 @@ class StatusWatcher @Inject constructor(
         val current = loaded.values.flatten().sortedByDescending { it.lastModified }
         val snapshot = preferences.watcherSnapshot()
         // An app that failed to load this time keeps its old keys, or its statuses would all look new next time.
-        val kept = snapshot.orEmpty().filter { key -> loaded.keys.none { key.startsWith(NotifiedStatus.keyOf(it, "")) } }
+        val kept = snapshot.orEmpty().filter { key ->
+            loaded.keys.none { key.startsWith(NotifiedStatus.keyOf(it, "")) }
+        }
         preferences.setWatcherSnapshot(NewStatuses.snapshotOf(current, ::keyOf) + kept)
         if (snapshot == null || !notify || appInForeground() || !isOn()) return@withLock
 

@@ -2,7 +2,8 @@ package com.breens.whatsappstatussaver.navigation
 
 import kotlinx.serialization.Serializable
 
-/** Type-safe Navigation Compose destinations (spec 2.1 R2). */
+// Type-safe Navigation Compose destinations (spec 2.1 R2).
+
 /** Welcome, the first onboarding step. */
 @Serializable
 data object OnboardingRoute

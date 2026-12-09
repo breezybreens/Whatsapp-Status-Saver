@@ -2,15 +2,15 @@ package com.breens.whatsappstatussaver.statuses.presentation
 
 import android.content.Context
 import android.net.Uri
-import android.provider.DocumentsContract
 import android.os.SystemClock
+import android.provider.DocumentsContract
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.access.AccessState
 import com.breens.whatsappstatussaver.core.access.GrantResult
 import com.breens.whatsappstatussaver.core.access.StatusAccess
 import com.breens.whatsappstatussaver.core.access.StatusFolders
-import com.breens.whatsappstatussaver.R
 import com.breens.whatsappstatussaver.core.analytics.AnalyticsTracker
 import com.breens.whatsappstatussaver.core.analytics.Events
 import com.breens.whatsappstatussaver.core.analytics.SuperProperties
@@ -90,7 +90,9 @@ class StatusesViewModel @Inject constructor(
     fun sendEvent(event: StatusesScreenUiEvents) {
         when (event) {
             StatusesScreenUiEvents.Resume -> refresh(pull = false)
+
             StatusesScreenUiEvents.Refresh -> refresh(pull = true)
+
             StatusesScreenUiEvents.RetryAccess -> {
                 // The user asked explicitly: drop a request whose result never came back.
                 pendingApp = null
@@ -101,26 +103,40 @@ class StatusesViewModel @Inject constructor(
             is StatusesScreenUiEvents.FolderPicked -> onGrant(fallbackApp = appForTree(event.treeUri)) { app ->
                 statusAccess.onFolderPicked(app, event.treeUri)
             }
-            is StatusesScreenUiEvents.PermissionsResult -> onGrant { app -> statusAccess.onPermissionsResult(app, event.allGranted) }
+
+            is StatusesScreenUiEvents.PermissionsResult -> onGrant { app ->
+                statusAccess.onPermissionsResult(app, event.allGranted)
+            }
+
             is StatusesScreenUiEvents.ChangeTab -> changeTab(event.tab)
+
             is StatusesScreenUiEvents.ChangeAppFilter -> _statusesScreenUiState.update {
                 it.copy(appFilter = event.app, selectedIds = emptySet(), selecting = false)
             }
+
             is StatusesScreenUiEvents.TileClicked -> onTileClicked(event.item)
+
             is StatusesScreenUiEvents.TileLongPressed -> _statusesScreenUiState.update {
                 it.copy(selecting = true, selectedIds = it.selectedIds + event.item.uri.toString())
             }
+
             StatusesScreenUiEvents.ToggleSelectionMode -> _statusesScreenUiState.update {
                 it.copy(selecting = !it.selecting, selectedIds = emptySet())
             }
+
             StatusesScreenUiEvents.ExitSelection -> exitSelection()
+
             StatusesScreenUiEvents.SaveSelected -> saveSelected()
+
             StatusesScreenUiEvents.ShareSelected -> shareSelected()
+
             is StatusesScreenUiEvents.UndoSave -> undo(event.uris)
+
             StatusesScreenUiEvents.NotifyBannerShown -> if (!bannerTracked) {
                 bannerTracked = true
                 analytics.track(Events.notifyBanner("shown"))
             }
+
             StatusesScreenUiEvents.TurnOnNotifications -> {
                 analytics.track(Events.notifyBanner("turn_on"))
                 analytics.track(Events.settingChanged(setting = "notify", value = true))
@@ -129,6 +145,7 @@ class StatusesViewModel @Inject constructor(
                 viewModelScope.launch { statusWatcher.setEnabled(true) }
                 message(UiText.Res(R.string.statuses_notify_turned_on))
             }
+
             StatusesScreenUiEvents.DismissNotifyBanner -> {
                 analytics.track(Events.notifyBanner("dismiss"))
                 viewModelScope.launch { preferences.setNotifyBannerDismissed() }
@@ -170,6 +187,7 @@ class StatusesViewModel @Inject constructor(
                         items += result.items
                         loadedApps += access.app
                     }
+
                     // Grant stopped working; forget it so the next refresh asks again.
                     StatusLoadResult.AccessLost -> statusAccess.forget(access.app)
                 }
@@ -229,15 +247,18 @@ class StatusesViewModel @Inject constructor(
             pendingApp = null
             when (result) {
                 is GrantResult.Granted -> analytics.track(Events.permissionResult(app, granted = true))
+
                 GrantResult.WrongFolder -> {
                     analytics.track(Events.permissionResult(app, granted = false, reason = "wrong_folder"))
                     skippedApps += app
                     message(UiText.Res(R.string.statuses_wrong_folder, listOf(app.folderName)), isError = true)
                 }
+
                 GrantResult.Cancelled -> {
                     analytics.track(Events.permissionResult(app, granted = false, reason = "cancelled"))
                     skippedApps += app
                 }
+
                 GrantResult.Denied -> {
                     analytics.track(Events.permissionResult(app, granted = false, reason = "denied"))
                     skippedApps += app
@@ -298,17 +319,24 @@ class StatusesViewModel @Inject constructor(
             }
 
             _statusesScreenUiState.update {
-                it.copy(isSaving = false, savedNames = saveRepository.savedNames(), selecting = false, selectedIds = emptySet())
+                it.copy(
+                    isSaving = false,
+                    savedNames = saveRepository.savedNames(),
+                    selecting = false,
+                    selectedIds = emptySet(),
+                )
             }
             when {
                 failed.isNotEmpty() ->
                     message(UiText.Plural(R.plurals.statuses_save_failed, failed.size), isError = true)
+
                 saved.isNotEmpty() -> _effects.trySend(
                     StatusesScreenEffect.ShowSaved(
                         message = savedMessage(savedItems),
                         savedUris = saved,
                     ),
                 )
+
                 already > 0 -> message(UiText.Plural(R.plurals.statuses_already_saved, already))
             }
         }
@@ -347,6 +375,5 @@ class StatusesViewModel @Inject constructor(
         ?.let { runCatching { DocumentsContract.getTreeDocumentId(it) }.getOrNull() }
         ?.let(StatusFolders::appForTree)
 
-    private fun sourcesKey(apps: List<WhatsAppApp>): String =
-        if (apps.size > 1) "both" else apps.single().analyticsKey
+    private fun sourcesKey(apps: List<WhatsAppApp>): String = if (apps.size > 1) "both" else apps.single().analyticsKey
 }

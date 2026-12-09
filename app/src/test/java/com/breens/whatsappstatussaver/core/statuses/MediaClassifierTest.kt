@@ -10,7 +10,10 @@ class MediaClassifierTest {
     @Test
     fun `classifies by extension, case insensitive`() {
         assertEquals(Classification(MediaKind.Image, "image/jpeg"), MediaClassifier.classify("abc.JPG", null))
-        assertEquals(Classification(MediaKind.Image, "image/png"), MediaClassifier.classify("abc.png", "application/octet-stream"))
+        assertEquals(
+            Classification(MediaKind.Image, "image/png"),
+            MediaClassifier.classify("abc.png", "application/octet-stream"),
+        )
         assertEquals(Classification(MediaKind.Image, "image/webp"), MediaClassifier.classify("abc.webp", null))
         assertEquals(Classification(MediaKind.Video, "video/mp4"), MediaClassifier.classify("abc.mp4", null))
     }
@@ -18,7 +21,10 @@ class MediaClassifierTest {
     @Test
     fun `falls back to the reported mime type`() {
         assertEquals(Classification(MediaKind.Image, "image/heic"), MediaClassifier.classify("abc", "image/heic"))
-        assertEquals(Classification(MediaKind.Video, "video/quicktime"), MediaClassifier.classify("abc.mov", "video/quicktime"))
+        assertEquals(
+            Classification(MediaKind.Video, "video/quicktime"),
+            MediaClassifier.classify("abc.mov", "video/quicktime"),
+        )
     }
 
     @Test

@@ -67,10 +67,7 @@ private const val PRIVACY_POLICY_URL =
 private const val SUPPORT_EMAIL = "mbakabreens@gmail.com"
 
 @Composable
-fun SettingsScreen(
-    openApps: () -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel(),
-) {
+fun SettingsScreen(openApps: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val analyticsEnabled by viewModel.analyticsEnabled.collectAsStateWithLifecycle()
     val readApps by viewModel.readApps.collectAsStateWithLifecycle()
@@ -268,7 +265,9 @@ private fun BatteryRow() {
 
     JengaListItem(
         headline = stringResource(R.string.settings_battery),
-        supporting = stringResource(if (unrestricted) R.string.settings_battery_ok else R.string.settings_battery_limited),
+        supporting = stringResource(
+            if (unrestricted) R.string.settings_battery_ok else R.string.settings_battery_limited,
+        ),
         supportingMaxLines = 2,
         onClick = { showHelp = true },
         trailingContent = { JengaIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
@@ -312,7 +311,10 @@ private fun BatteryHelpSheet(onDismiss: () -> Unit) {
                 onClick = {
                     runCatching {
                         context.startActivity(
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", context.packageName, null),
+                            ),
                         )
                     }
                     onDismiss()

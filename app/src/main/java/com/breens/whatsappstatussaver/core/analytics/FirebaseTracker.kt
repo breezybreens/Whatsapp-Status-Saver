@@ -4,10 +4,8 @@ import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 
-class FirebaseTracker(
-    private val firebase: FirebaseAnalytics,
-    private val crashlytics: FirebaseCrashlytics,
-) : AnalyticsTracker {
+class FirebaseTracker(private val firebase: FirebaseAnalytics, private val crashlytics: FirebaseCrashlytics) :
+    AnalyticsTracker {
 
     override fun track(event: AnalyticsEvent) {
         firebase.logEvent(event.name, event.properties.toBundle())
@@ -28,9 +26,13 @@ class FirebaseTracker(
         forEach { (key, value) ->
             when (value) {
                 is Int -> putLong(key, value.toLong())
+
                 is Long -> putLong(key, value)
+
                 is Float -> putDouble(key, value.toDouble())
+
                 is Double -> putDouble(key, value)
+
                 // Firebase drops booleans; send them as strings so they show up in reports.
                 else -> putString(key, value.toString())
             }

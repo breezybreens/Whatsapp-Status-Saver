@@ -23,14 +23,26 @@ class StatusFoldersTest {
 
     @Test
     fun `accepts the scoped and legacy statuses folders`() {
-        assertTrue(StatusFolders.isStatusesTree(WhatsAppApp.WhatsApp, "primary:Android/media/com.whatsapp/WhatsApp/Media/.Statuses"))
+        assertTrue(
+            StatusFolders.isStatusesTree(
+                WhatsAppApp.WhatsApp,
+                "primary:Android/media/com.whatsapp/WhatsApp/Media/.Statuses",
+            ),
+        )
         assertTrue(StatusFolders.isStatusesTree(WhatsAppApp.WhatsApp, "primary:WhatsApp/Media/.Statuses"))
-        assertTrue(StatusFolders.isStatusesTree(WhatsAppApp.WhatsApp, "primary:Android/media/com.whatsapp/WhatsApp/Media/.Statuses/"))
+        assertTrue(
+            StatusFolders.isStatusesTree(
+                WhatsAppApp.WhatsApp,
+                "primary:Android/media/com.whatsapp/WhatsApp/Media/.Statuses/",
+            ),
+        )
     }
 
     @Test
     fun `rejects other folders`() {
-        assertFalse(StatusFolders.isStatusesTree(WhatsAppApp.WhatsApp, "primary:Android/media/com.whatsapp/WhatsApp/Media"))
+        assertFalse(
+            StatusFolders.isStatusesTree(WhatsAppApp.WhatsApp, "primary:Android/media/com.whatsapp/WhatsApp/Media"),
+        )
         assertFalse(StatusFolders.isStatusesTree(WhatsAppApp.WhatsApp, "primary:Download"))
         assertFalse(StatusFolders.isStatusesTree(WhatsAppApp.WhatsApp, "primary:"))
         assertFalse(StatusFolders.isStatusesTree(WhatsAppApp.WhatsApp, "not-a-document-id"))

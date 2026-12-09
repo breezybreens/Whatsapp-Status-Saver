@@ -30,12 +30,18 @@ class NotificationActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             NotificationIntents.ACTION_SAVE -> {
                 val statuses = intent.getStringArrayExtra(NotificationIntents.EXTRA_STATUSES)?.filterNotNull().orEmpty()
-                analytics.track(Events.notificationAction(intent.getStringExtra(NotificationIntents.EXTRA_ANALYTICS_ACTION) ?: "save"))
+                analytics.track(
+                    Events.notificationAction(
+                        intent.getStringExtra(NotificationIntents.EXTRA_ANALYTICS_ACTION) ?: "save",
+                    ),
+                )
                 SaveFromNotificationWorker.enqueue(context, id, statuses)
             }
 
             NotificationIntents.ACTION_UNDO -> {
-                val uris = intent.getStringArrayExtra(NotificationIntents.EXTRA_SAVED_URIS)?.filterNotNull().orEmpty().map(Uri::parse)
+                val uris = intent.getStringArrayExtra(
+                    NotificationIntents.EXTRA_SAVED_URIS,
+                )?.filterNotNull().orEmpty().map(Uri::parse)
                 analytics.track(Events.notificationAction("undo"))
                 notifier.cancel(id)
                 val pending = goAsync()

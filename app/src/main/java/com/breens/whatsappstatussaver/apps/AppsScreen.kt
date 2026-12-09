@@ -60,11 +60,7 @@ import kotlinx.coroutines.launch
 
 /** "Which WhatsApp do you use?": onboarding step two, and Settings › WhatsApp apps. */
 @Composable
-fun AppsScreen(
-    onBack: () -> Unit,
-    onDone: () -> Unit,
-    viewModel: AppsViewModel = hiltViewModel(),
-) {
+fun AppsScreen(onBack: () -> Unit, onDone: () -> Unit, viewModel: AppsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val snackbarHostState = rememberJengaSnackbarHostState()
@@ -78,12 +74,14 @@ fun AppsScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is AppsEffect.RequestAccess -> requestAccess(effect.request)
+
                 is AppsEffect.Message -> launch {
                     snackbarHostState.showSnackbar(
                         message = effect.text.asString(resources),
                         tone = JengaSnackbarTone.Error,
                     )
                 }
+
                 AppsEffect.Done -> currentOnDone()
             }
         }
@@ -119,7 +117,10 @@ fun AppsScreen(
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 JengaIconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp)) {
-                    JengaIcon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    JengaIcon(
+                        Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                    )
                 }
                 JengaText(
                     text = stringResource(R.string.apps_title),
@@ -177,7 +178,15 @@ private fun Instructions() {
         append(text)
         listOf(useFolder, allow).forEach { word ->
             val start = text.indexOf(word)
-            if (start >= 0) addStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = JengaTheme.colors.textPrimary), start, start + word.length)
+            if (start >=
+                0
+            ) {
+                addStyle(
+                    SpanStyle(fontWeight = FontWeight.SemiBold, color = JengaTheme.colors.textPrimary),
+                    start,
+                    start + word.length,
+                )
+            }
         }
     }
     JengaText(text = styled, style = JengaTheme.typography.bodyLarge, color = JengaTheme.colors.textMuted)
@@ -203,12 +212,23 @@ private fun Hint(text: String) {
 @Composable
 private fun AppCard(row: AppRow, onToggle: () -> Unit) {
     val colors = JengaTheme.colors
-    val name = stringResource(if (row.app == WhatsAppApp.Business) R.string.app_whatsapp_business else R.string.app_whatsapp)
+    val name = stringResource(
+        if (row.app ==
+            WhatsAppApp.Business
+        ) {
+            R.string.app_whatsapp_business
+        } else {
+            R.string.app_whatsapp
+        },
+    )
     val status = when {
         !row.installed -> stringResource(R.string.apps_not_installed)
+
         row.granted && row.statusCount != null ->
             pluralStringResource(R.plurals.apps_statuses_found, row.statusCount, row.statusCount)
+
         row.granted -> stringResource(R.string.apps_access_granted)
+
         else -> stringResource(R.string.apps_installed)
     }
     val shape = RoundedCornerShape(16.dp)
@@ -220,7 +240,9 @@ private fun AppCard(row: AppRow, onToggle: () -> Unit) {
             .clip(shape)
             .background(colors.surface)
             .border(if (row.selected) 2.dp else 1.dp, if (row.selected) colors.brand else colors.border, shape)
-            .toggleable(value = row.selected, enabled = row.installed, role = Role.Checkbox, onValueChange = { onToggle() })
+            .toggleable(value = row.selected, enabled = row.installed, role = Role.Checkbox, onValueChange = {
+                onToggle()
+            })
             .alpha(if (row.installed) 1f else 0.55f)
             .padding(16.dp),
     ) {
@@ -232,7 +254,15 @@ private fun AppCard(row: AppRow, onToggle: () -> Unit) {
                 .background(colors.brandSubtle),
         ) {
             JengaText(
-                text = stringResource(if (row.app == WhatsAppApp.Business) R.string.app_business else R.string.app_whatsapp).take(1),
+                text = stringResource(
+                    if (row.app ==
+                        WhatsAppApp.Business
+                    ) {
+                        R.string.app_business
+                    } else {
+                        R.string.app_whatsapp
+                    },
+                ).take(1),
                 style = JengaTheme.typography.titleMedium,
                 color = colors.onBrandSubtle,
             )
