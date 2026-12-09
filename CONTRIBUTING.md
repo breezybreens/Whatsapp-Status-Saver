@@ -64,6 +64,16 @@ Commits inside the branch can be written however you like: only the title ends u
   git config blame.ignoreRevsFile .git-blame-ignore-revs
   ```
 
+## Releases
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please) and [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher). Contributors don't need to do anything beyond a good pull request title.
+
+1. Each merge to `master` updates a release pull request. It sets the next version in `version.txt` and adds the changes to `CHANGELOG.md`. `feat` gives a minor version, `fix` and `perf` a patch, and `!` a major. `versionCode` is calculated from the version: 2.1.3 becomes 20103.
+2. Merging the release pull request tags the version (`v2.1.3`), creates a GitHub release, builds the signed bundle, uploads it to the Play **internal testing** track, and runs a Firebase Test Lab Robo test on it.
+3. The maintainer promotes it from **Actions › Promote**: to closed testing, then to production as a staged rollout, which can be increased, completed or halted. Production steps wait for approval.
+
+Play release notes are in `app/src/main/play/release-notes/en-US/default.txt`. Update them in the release pull request.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE), like the rest of the project.
