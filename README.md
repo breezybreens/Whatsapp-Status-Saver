@@ -100,11 +100,12 @@ Each screen has a `ViewModel` that exposes its UI state as `StateFlow`. Reposito
 - Android SDK 37
 
 ```bash
-git clone https://github.com/Breens-Mbaka/Whatsapp-Status-Saver.git
+git clone https://github.com/breezybreens/Whatsapp-Status-Saver.git
 cd Whatsapp-Status-Saver
 ./gradlew assembleDebug        # build
 ./gradlew testDebugUnitTest    # unit tests
 ./gradlew lintDebug            # lint
+./gradlew spotlessApply        # format the code
 ```
 
 **Firebase is optional.** The config files aren't in the repo. Each build type reads its own project: `app/src/debug/google-services.json` (dev) and `app/src/release/google-services.json` (prod). A debug build without a config skips Firebase Analytics and Crashlytics and works normally. Debug builds use the package `com.breens.whatsappstatussaver.debug` and the name "Status Saver Dev", so they install next to the Play Store app. To use your own Firebase project, register that package, download the file from the Firebase console and put it in `app/src/debug/`. Release builds won't build without the prod config.
@@ -128,7 +129,7 @@ Please report security problems privately, as described in [SECURITY.md](SECURIT
 
 ## Contributing
 
-Issues and pull requests are welcome. The Spanish, Portuguese, Hindi and Swahili translations are drafts, so reviews from native speakers help a lot. Please run the unit tests and lint before opening a pull request.
+Issues and pull requests are welcome. The Spanish, Portuguese, Hindi and Swahili translations are drafts, so reviews from native speakers help a lot. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, pull request titles and code style.
 
 ## Acknowledgements
 
@@ -140,6 +141,8 @@ Issues and pull requests are welcome. The Spanish, Portuguese, Hindi and Swahili
 Statuses Saver is an independent app. It isn't affiliated with, endorsed by or sponsored by WhatsApp LLC or Meta Platforms, Inc. "WhatsApp" is a trademark of WhatsApp LLC.
 
 ## License
+
+Apache License 2.0: see [LICENSE](LICENSE).
 
 ```
 Copyright 2024 BreensMbaka
