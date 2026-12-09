@@ -1,0 +1,69 @@
+# Moves a release through the Play tracks, by hand: Actions › Promote › Run workflow.
+#   internal-to-closed     internal testing  -> closed testing (the "alpha" track)
+#   closed-to-production   closed testing    -> production, to [rollout]% of users
+#   update-rollout         change the production rollout to [rollout]%
+#   complete-rollout       roll production out to everyone
+#   halt-rollout           stop the production rollout (users who have it keep it)
+# Steps that touch production run in the "production" environment, which waits for approval.
+name: Promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: What to do
+        type: choice
+        options:
+          - internal-to-closed
+          - closed-to-production
+          - update-rollout
+          - complete-rollout
+          - halt-rollout
+      rollout:
+        description: "Percentage of production users, for closed-to-production and update-rollout (1–99)"
+        type: number
+        default: 10
+
+concurrency:
+  group: play
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: ${{ inputs.step }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.step == 'internal-to-closed' && 'closed-testing' || 'production' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Promote on Google Play
+        env:
+          ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          STEP: ${{ inputs.step }}
+          ROLLOUT: ${{ inputs.rollout }}
+        run: |
+          case "$STEP" in
+            closed-to-production | update-rollout)
+              if ! fraction=$(awk -v p="$ROLLOUT" 'BEGIN { if (p < 1 || p > 99) exit 1; printf "%.2f", p / 100 }'); then
+                echo "::error::Rollout must be between 1 and 99, not $ROLLOUT"
+                exit 1
+              fi ;;
+          esac
+          case "$STEP" in
+            internal-to-closed)   args=(--from-track internal --promote-track alpha --release-status completed) ;;
+            closed-to-production) args=(--from-track alpha --promote-track production --release-status inProgress --user-fraction "$fraction") ;;
+            update-rollout)       args=(--update production --release-status inProgress --user-fraction "$fraction") ;;
+            complete-rollout)     args=(--update production --release-status completed) ;;
+            halt-rollout)         args=(--update production --release-status halted) ;;
+          esac
+          ./gradlew promoteReleaseArtifact "${args[@]}"

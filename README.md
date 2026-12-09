@@ -117,6 +117,7 @@ cd Whatsapp-Status-Saver
 | Key | What it does |
 |---|---|
 | `MIXPANEL_TOKEN_DEBUG` / `MIXPANEL_TOKEN` | Mixpanel tokens for debug and release builds. Leave them blank to turn Mixpanel off. |
+| `UPLOAD_KEYSTORE_FILE`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD` | The Play upload key that signs release builds. Without them a release build is unsigned. Only the maintainer needs them. |
 
 ## Privacy
 

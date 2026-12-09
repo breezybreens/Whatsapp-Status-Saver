@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.play.publisher)
 }
 
 /**
@@ -58,6 +59,25 @@ fun secret(name: String): String = providers.gradleProperty(name).orNull
     ?: localProperties.getProperty(name)
     ?: ""
 
+/**
+ * The version lives in version.txt, which release-please updates in each release pull request.
+ * versionCode comes from it, so every release is higher than the last:
+ * 2.0.0 -> 20000, 2.1.3 -> 20103. Minor and patch must stay below 100.
+ */
+val appVersionName = providers.fileContents(rootProject.layout.projectDirectory.file("version.txt")).asText.get().trim()
+val appVersionCode = appVersionName.split(".").map(String::toInt).let { (major, minor, patch) ->
+    require(minor < 100 && patch < 100) { "versionCode needs minor and patch below 100: $appVersionName" }
+    major * 10_000 + minor * 100 + patch
+}
+
+/**
+ * Release builds are signed with the Play upload key. Play re-signs them with the app signing key
+ * before they reach users. Set these like the Mixpanel tokens (CI passes them as environment
+ * variables); without them a release build is unsigned and can't be uploaded.
+ *   UPLOAD_KEYSTORE_FILE (path to the .jks), UPLOAD_KEYSTORE_PASSWORD, UPLOAD_KEY_ALIAS, UPLOAD_KEY_PASSWORD
+ */
+val uploadKeystore = secret("UPLOAD_KEYSTORE_FILE")
+
 android {
     namespace = "com.breens.whatsappstatussaver"
     // 37.1: Compose 1.13 (BOM 2026.12) needs the API 37 minor release. targetSdk stays 35.
@@ -71,8 +91,8 @@ android {
         applicationId = "com.breens.whatsappstatussaver"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -85,6 +105,17 @@ android {
         generateLocaleConfig = true
     }
 
+    signingConfigs {
+        if (uploadKeystore.isNotBlank()) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKeystore)
+                storePassword = secret("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = secret("UPLOAD_KEY_ALIAS")
+                keyPassword = secret("UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Installs next to the Play Store app, as "Status Saver Dev" (src/debug/res).
@@ -92,6 +123,7 @@ android {
             buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN_DEBUG")}\"")
         }
         release {
+            signingConfig = signingConfigs.findByName("upload")
             buildConfigField("String", "MIXPANEL_TOKEN", "\"${secret("MIXPANEL_TOKEN")}\"")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -114,6 +146,14 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
+
+// Gradle Play Publisher uploads release bundles to Google Play. CI sets the service account JSON in
+// the ANDROID_PUBLISHER_CREDENTIALS environment variable; nothing is configured locally.
+// Uploads go to the internal track; .github/workflows/promote.yml moves them on from there.
+play {
+    defaultToAppBundles.set(true)
+    track.set("internal")
 }
 
 kotlin {
