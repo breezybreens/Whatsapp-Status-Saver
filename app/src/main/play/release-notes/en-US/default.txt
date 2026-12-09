@@ -1,0 +1,8 @@
+Statuses Saver 2.0 is a complete redesign.
+
+• New look, with light and dark themes and a full-screen viewer
+• Select several statuses and save or share them at once
+• Works with WhatsApp and WhatsApp Business
+• Saved tab for everything you've kept
+• Available in English, Spanish, Brazilian Portuguese, Hindi and Swahili
+• Faster, more reliable saving and sharing

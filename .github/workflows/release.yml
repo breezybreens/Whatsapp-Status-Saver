@@ -1,0 +1,113 @@
+# Releases with release-please: https://github.com/googleapis/release-please
+#
+# Every push to master updates a release pull request with the next version (version.txt) and
+# CHANGELOG.md, worked out from the Conventional Commit titles since the last release. Merging that
+# pull request tags the release and creates the GitHub release; the publish job then builds the
+# signed bundle and uploads it to the Play internal track, and Test Lab runs a Robo test on it.
+#
+# Tags created with GITHUB_TOKEN don't start other workflows, so publishing runs here, after
+# release-please, instead of in a workflow triggered by the tag.
+name: Release
+
+on:
+  push:
+    branches: [master]
+
+# One release at a time, and never cancel one halfway through an upload.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Tag and create the GitHub release
+      pull-requests: write # Open and update the release pull request
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    environment: internal
+    permissions:
+      contents: write # Attach the bundle and mapping file to the GitHub release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Add the upload key and the prod Firebase config
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "$GOOGLE_SERVICES_JSON" > app/src/release/google-services.json
+          echo "UPLOAD_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      # Builds the signed bundle, uploads the R8 mapping file to Crashlytics, then uploads the
+      # bundle to the internal track.
+      - name: Build and upload to the Play internal track
+        env:
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          MIXPANEL_TOKEN: ${{ secrets.MIXPANEL_TOKEN }}
+          ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: ./gradlew publishReleaseBundle
+
+      - name: Attach the bundle and mapping file to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          gh release upload "$TAG" --clobber \
+            app/build/outputs/bundle/release/app-release.aab \
+            app/build/outputs/mapping/release/mapping.txt
+
+      - name: Keep the bundle for Test Lab
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-release
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 7
+
+  test-lab:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-release
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.TEST_LAB_SERVICE_ACCOUNT_JSON }}
+      - uses: google-github-actions/setup-gcloud@v3
+
+      # Robo explores the app on a real device and fails on crashes. Results are in the Firebase
+      # console under Test Lab.
+      - name: Robo test in Firebase Test Lab
+        run: |
+          gcloud firebase test android run \
+            --type robo \
+            --app app-release.aab \
+            --timeout 5m \
+            --results-history-name "Statuses Saver releases"
