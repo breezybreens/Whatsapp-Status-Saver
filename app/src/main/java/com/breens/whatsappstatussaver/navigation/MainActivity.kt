@@ -6,11 +6,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
-import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -120,16 +120,15 @@ class MainActivity : AppCompatActivity() {
         if (handleNotificationIntent(intent)) mainViewModel.trackAppOpened(source = "notification")
     }
 
-    /** Returns true if [intent] came from a new-status notification's Open or View button. */
     /**
      * True while the animated splash icon (Android 12+) may still be playing on a cold start, so a
      * quick launch doesn't cut it off halfway. Counts from process start, when the system shows the
      * splash; on a warm start the process is older and this is false straight away.
      */
-    private fun splashIconAnimating(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            SystemClock.uptimeMillis() - Process.getStartUptimeMillis() < SPLASH_ICON_MS
+    private fun splashIconAnimating(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        SystemClock.uptimeMillis() - Process.getStartUptimeMillis() < SPLASH_ICON_MS
 
+    /** Returns true if [intent] came from a new-status notification's Open or View button. */
     private fun handleNotificationIntent(intent: Intent): Boolean {
         val target = intent.getStringExtra(NotificationIntents.EXTRA_TARGET) ?: return false
         intent.getStringExtra(NotificationIntents.EXTRA_ANALYTICS_ACTION)?.let(mainViewModel::trackNotificationAction)
@@ -221,5 +220,4 @@ private fun NavHostController.navigateToTab(tab: TopLevelDestination) {
     }
 }
 
-private fun NavDestination?.isOn(route: KClass<*>): Boolean =
-    this?.hierarchy?.any { it.hasRoute(route) } == true
+private fun NavDestination?.isOn(route: KClass<*>): Boolean = this?.hierarchy?.any { it.hasRoute(route) } == true

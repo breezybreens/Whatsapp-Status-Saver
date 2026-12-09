@@ -40,9 +40,16 @@ class StatusAccessImpl @Inject constructor(
         )
         when (decision) {
             is AccessDecision.UseTree -> AccessState.Granted(app, StatusLocation.Tree(decision.treeUri.toUri()))
+
             is AccessDecision.UseDirectory -> AccessState.Granted(app, StatusLocation.Directory(decision.path))
+
             AccessDecision.AskForFolder -> AccessState.NeedsGrant(app, AccessRequest.FolderPicker(pickerUri(app)))
-            AccessDecision.AskForPermission -> AccessState.NeedsGrant(app, AccessRequest.RuntimePermissions(storagePermissions))
+
+            AccessDecision.AskForPermission -> AccessState.NeedsGrant(
+                app,
+                AccessRequest.RuntimePermissions(storagePermissions),
+            )
+
             AccessDecision.NotInstalled -> AccessState.AppNotInstalled(app)
         }
     }
@@ -71,7 +78,10 @@ class StatusAccessImpl @Inject constructor(
     override suspend fun forget(app: WhatsAppApp) {
         val saved = preferences.treeUri(app) ?: return
         runCatching {
-            context.contentResolver.releasePersistableUriPermission(saved.toUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.contentResolver.releasePersistableUriPermission(
+                saved.toUri(),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
         }
         preferences.setTreeUri(app, null)
     }
@@ -107,8 +117,10 @@ class StatusAccessImpl @Inject constructor(
         return StatusFolders.relativePaths(app).map { File(root, it) }
     }
 
-    private fun pickerUri(app: WhatsAppApp): Uri =
-        DocumentsContract.buildDocumentUri(StatusFolders.EXTERNAL_STORAGE_AUTHORITY, StatusFolders.pickerDocumentId(app))
+    private fun pickerUri(app: WhatsAppApp): Uri = DocumentsContract.buildDocumentUri(
+        StatusFolders.EXTERNAL_STORAGE_AUTHORITY,
+        StatusFolders.pickerDocumentId(app),
+    )
 
     private companion object {
         /** WRITE implies READ on these versions; we need WRITE to save into Pictures/Movies. */

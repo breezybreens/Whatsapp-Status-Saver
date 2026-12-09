@@ -29,7 +29,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 @HiltAndroidApp
-class WhatsappStatusSaver : Application(), SingletonImageLoader.Factory, Configuration.Provider {
+class WhatsappStatusSaver :
+    Application(),
+    SingletonImageLoader.Factory,
+    Configuration.Provider {
 
     @Inject lateinit var analytics: AnalyticsTracker
 
@@ -105,8 +108,7 @@ class WhatsappStatusSaver : Application(), SingletonImageLoader.Factory, Configu
     }
 
     /** Video statuses get their thumbnail from the first frame; Jenga's images use this loader too. */
-    override fun newImageLoader(context: PlatformContext): ImageLoader =
-        ImageLoader.Builder(context)
-            .components { add(VideoFrameDecoder.Factory()) }
-            .build()
+    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
+        .components { add(VideoFrameDecoder.Factory()) }
+        .build()
 }

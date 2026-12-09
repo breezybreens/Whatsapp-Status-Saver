@@ -12,9 +12,13 @@ class AnalyticsTest {
     private class RecordingTracker : AnalyticsTracker {
         val events = mutableListOf<AnalyticsEvent>()
         val enabledCalls = mutableListOf<Boolean>()
-        override fun track(event: AnalyticsEvent) { events += event }
+        override fun track(event: AnalyticsEvent) {
+            events += event
+        }
         override fun setSuperProperties(properties: Map<String, Any>) = Unit
-        override fun setEnabled(enabled: Boolean) { enabledCalls += enabled }
+        override fun setEnabled(enabled: Boolean) {
+            enabledCalls += enabled
+        }
     }
 
     @Test

@@ -11,9 +11,7 @@ import javax.inject.Singleton
 
 /** Starts and stops the background checks to match the setting. */
 @Singleton
-class WatcherScheduler @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) {
+class WatcherScheduler @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val workManager get() = WorkManager.getInstance(context)
 
     fun sync(on: Boolean) {

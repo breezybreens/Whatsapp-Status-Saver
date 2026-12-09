@@ -21,10 +21,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * notifications. Reads the values activated on an earlier launch, then fetches and activates new
  * ones in the background for the next launch.
  */
-class RemoteConfigFlags(
-    private val remoteConfig: FirebaseRemoteConfig,
-    private val debug: Boolean,
-) : FeatureFlags {
+class RemoteConfigFlags(private val remoteConfig: FirebaseRemoteConfig, private val debug: Boolean) : FeatureFlags {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

@@ -48,7 +48,13 @@ object ShareIntents {
         val uris = ArrayList(media.map { (uri, _) -> shareableUri(context, uri) })
         val send = Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {
             type = commonMimeType(media.map { it.second })
-            if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris.single()) else putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            if (uris.size ==
+                1
+            ) {
+                putExtra(Intent.EXTRA_STREAM, uris.single())
+            } else {
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            }
             clipData = ClipData.newRawUri(null, uris.first()).apply {
                 uris.drop(1).forEach { addItem(ClipData.Item(it)) }
             }

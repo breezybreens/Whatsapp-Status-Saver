@@ -90,10 +90,14 @@ fun SavedScreen(
                         undone = result == JengaSnackbarResult.ActionPerformed
                     } finally {
                         // Also runs when the screen goes away mid-snackbar: the delete still happens.
-                        viewModel.send(if (undone) SavedEvent.UndoDelete(effect.ids) else SavedEvent.CommitDelete(effect.ids))
+                        viewModel.send(
+                            if (undone) SavedEvent.UndoDelete(effect.ids) else SavedEvent.CommitDelete(effect.ids),
+                        )
                     }
                 }
+
                 is SavedEffect.StartShare -> context.startActivity(effect.intent)
+
                 is SavedEffect.OpenViewer -> currentOpenViewer(effect.index)
             }
         }
@@ -200,7 +204,11 @@ private fun SavedGrid(state: SavedUiState, send: (SavedEvent) -> Unit) {
             ) {
                 val style = JengaTheme.typography.label
                 val color = JengaTheme.colors.textMuted
-                JengaText(text = stringResource(R.string.statuses_group_saved).uppercase(), style = style, color = color)
+                JengaText(
+                    text = stringResource(R.string.statuses_group_saved).uppercase(),
+                    style = style,
+                    color = color,
+                )
                 JengaText(
                     text = pluralStringResource(R.plurals.statuses_item_count, state.visible.size, state.visible.size),
                     style = style,

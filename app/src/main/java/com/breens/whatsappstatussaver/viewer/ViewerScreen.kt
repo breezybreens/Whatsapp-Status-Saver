@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,17 +31,18 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,8 +61,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -137,6 +137,7 @@ private fun Viewer(onClose: () -> Unit, viewModel: ViewerViewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 ViewerEffect.Close -> currentOnClose()
+
                 is ViewerEffect.Launch -> try {
                     context.startActivity(effect.intent)
                 } catch (_: ActivityNotFoundException) {
@@ -147,6 +148,7 @@ private fun Viewer(onClose: () -> Unit, viewModel: ViewerViewModel) {
                         )
                     }
                 }
+
                 is ViewerEffect.Message -> launch {
                     snackbarHostState.showSnackbar(
                         message = effect.text.asString(resources),
@@ -179,7 +181,8 @@ private fun Viewer(onClose: () -> Unit, viewModel: ViewerViewModel) {
     val currentZoomed = zoomStates.getOrPut(pagerState.currentPage) { ZoomState() }.isZoomed
 
     BackHandler(onBack = onClose)
-    val toggleLabel = stringResource(if (state.chromeVisible) R.string.viewer_hide_controls else R.string.viewer_show_controls)
+    val toggleLabel =
+        stringResource(if (state.chromeVisible) R.string.viewer_hide_controls else R.string.viewer_show_controls)
 
     Box(
         Modifier
@@ -208,7 +211,12 @@ private fun Viewer(onClose: () -> Unit, viewModel: ViewerViewModel) {
                 Modifier
                     .fillMaxSize()
                     // Tapping the photo toggles the controls; TalkBack needs it as an action.
-                    .semantics { onClick(label = toggleLabel) { viewModel.toggleChrome(); true } }
+                    .semantics {
+                        onClick(label = toggleLabel) {
+                            viewModel.toggleChrome()
+                            true
+                        }
+                    }
                     .viewerGestures(
                         zoom = zoom,
                         zoomable = !item.isVideo,
@@ -323,7 +331,17 @@ private fun ViewerHeader(state: ViewerUiState, current: ViewerItem, onClose: () 
     val details = listOfNotNull(
         stringResource(R.string.viewer_position, state.page + 1, state.items.size),
         kind,
-        current.app?.let { stringResource(if (it == WhatsAppApp.Business) R.string.app_business else R.string.app_whatsapp) },
+        current.app?.let {
+            stringResource(
+                if (it ==
+                    WhatsAppApp.Business
+                ) {
+                    R.string.app_business
+                } else {
+                    R.string.app_whatsapp
+                },
+            )
+        },
     ).joinToString(" · ")
 
     Row(
@@ -459,7 +477,12 @@ private fun ThumbnailStrip(items: List<ViewerItem>, page: Int, onPick: (Int) -> 
     val listState = rememberLazyListState()
     LaunchedEffect(page) {
         val visible = listState.layoutInfo.visibleItemsInfo
-        if (visible.none { it.index == page && it.offset >= 0 }) listState.animateScrollToItem((page - 2).coerceAtLeast(0))
+        if (visible.none {
+                it.index == page && it.offset >= 0
+            }
+        ) {
+            listState.animateScrollToItem((page - 2).coerceAtLeast(0))
+        }
     }
     LazyRow(
         state = listState,
@@ -475,7 +498,11 @@ private fun ThumbnailStrip(items: List<ViewerItem>, page: Int, onPick: (Int) -> 
                     .width(48.dp)
                     .height(60.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .border(2.dp, if (selected) JengaTheme.colors.brand else Color.Transparent, RoundedCornerShape(8.dp))
+                    .border(
+                        2.dp,
+                        if (selected) JengaTheme.colors.brand else Color.Transparent,
+                        RoundedCornerShape(8.dp),
+                    )
                     .alpha(if (selected) 1f else 0.6f)
                     .selectable(selected = selected, role = Role.Tab) { onPick(index) }
                     .semantics { contentDescription = label },
@@ -546,7 +573,9 @@ private fun ViewerAction(
         Spacer(Modifier.size(4.dp))
         JengaText(
             text = label,
-            style = JengaTheme.typography.caption.copy(fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium),
+            style = JengaTheme.typography.caption.copy(
+                fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+            ),
             color = content,
         )
     }

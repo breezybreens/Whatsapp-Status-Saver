@@ -93,7 +93,17 @@ class AppsViewModel @Inject constructor(
     }
 
     fun toggle(app: WhatsAppApp) = _state.update { state ->
-        state.copy(rows = state.rows.map { if (it.app == app && it.installed) it.copy(selected = !it.selected) else it })
+        state.copy(
+            rows = state.rows.map {
+                if (it.app == app &&
+                    it.installed
+                ) {
+                    it.copy(selected = !it.selected)
+                } else {
+                    it
+                }
+            },
+        )
     }
 
     fun showWhy(show: Boolean) = _state.update { it.copy(showWhy = show) }
@@ -107,7 +117,9 @@ class AppsViewModel @Inject constructor(
         next()
     }
 
-    fun onFolderPicked(treeUri: Uri?) = onGrant(fallbackApp = appForTree(treeUri)) { statusAccess.onFolderPicked(it, treeUri) }
+    fun onFolderPicked(treeUri: Uri?) = onGrant(fallbackApp = appForTree(treeUri)) {
+        statusAccess.onFolderPicked(it, treeUri)
+    }
 
     fun onPermissionsResult(allGranted: Boolean) = onGrant { statusAccess.onPermissionsResult(it, allGranted) }
 
@@ -116,7 +128,9 @@ class AppsViewModel @Inject constructor(
         val rows = WhatsAppApp.entries.map { app ->
             when (val access = statusAccess.check(app)) {
                 is AccessState.AppNotInstalled -> AppRow(app, installed = false, granted = false, selected = false)
+
                 is AccessState.NeedsGrant -> AppRow(app, installed = true, granted = false, selected = app !in disabled)
+
                 is AccessState.Granted -> AppRow(
                     app = app,
                     installed = true,
@@ -131,7 +145,10 @@ class AppsViewModel @Inject constructor(
             val ticked = state.rows.associate { it.app to it.selected }
             state.copy(
                 isLoading = false,
-                rows = rows.map { row -> ticked[row.app]?.takeIf { row.installed }?.let { row.copy(selected = it) } ?: row },
+                rows = rows.map { row ->
+                    ticked[row.app]?.takeIf { row.installed }?.let { row.copy(selected = it) }
+                        ?: row
+                },
             )
         }
     }
@@ -149,6 +166,7 @@ class AppsViewModel @Inject constructor(
                     analytics.track(Events.permissionRequested(app, statusAccess.strategy.analyticsKey))
                     _effects.send(AppsEffect.RequestAccess(access.request))
                 }
+
                 else -> next() // Granted meanwhile (or uninstalled): nothing to ask.
             }
         }
@@ -161,11 +179,18 @@ class AppsViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = handle(app)) {
                 is GrantResult.Granted -> analytics.track(Events.permissionResult(app, granted = true))
+
                 GrantResult.WrongFolder -> {
                     analytics.track(Events.permissionResult(app, granted = false, reason = "wrong_folder"))
-                    _effects.send(AppsEffect.Message(UiText.Res(R.string.statuses_wrong_folder, listOf(app.folderName))))
+                    _effects.send(
+                        AppsEffect.Message(UiText.Res(R.string.statuses_wrong_folder, listOf(app.folderName))),
+                    )
                 }
-                GrantResult.Cancelled -> analytics.track(Events.permissionResult(app, granted = false, reason = "cancelled"))
+
+                GrantResult.Cancelled -> analytics.track(
+                    Events.permissionResult(app, granted = false, reason = "cancelled"),
+                )
+
                 GrantResult.Denied -> {
                     analytics.track(Events.permissionResult(app, granted = false, reason = "denied"))
                     _effects.send(AppsEffect.Message(UiText.Res(R.string.statuses_permission_denied)))

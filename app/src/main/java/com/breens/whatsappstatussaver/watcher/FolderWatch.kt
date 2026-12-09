@@ -30,7 +30,8 @@ sealed interface FolderWatch : AutoCloseable {
  * A folder granted through the storage access framework. The system's storage provider only
  * watches a folder while a query of its children is open, so we keep one open and listen to it.
  */
-private class TreeWatch(context: Context, location: StatusLocation.Tree, private val onChange: () -> Unit) : FolderWatch {
+private class TreeWatch(context: Context, location: StatusLocation.Tree, private val onChange: () -> Unit) :
+    FolderWatch {
 
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) = this@TreeWatch.onChange()
@@ -52,7 +53,9 @@ private class TreeWatch(context: Context, location: StatusLocation.Tree, private
 /** Android 7–9: a plain directory, read with the storage permission. */
 private class DirectoryWatch(location: StatusLocation.Directory, onChange: () -> Unit) : FolderWatch {
 
-    private val observer = fileObserver(File(location.path), FileObserver.CLOSE_WRITE or FileObserver.MOVED_TO) { onChange() }
+    private val observer = fileObserver(File(location.path), FileObserver.CLOSE_WRITE or FileObserver.MOVED_TO) {
+        onChange()
+    }
         .also { it.startWatching() }
 
     override fun close() = observer.stopWatching()

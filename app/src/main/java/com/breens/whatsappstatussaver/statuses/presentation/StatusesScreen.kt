@@ -30,8 +30,8 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.HideImage
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.runtime.Composable
@@ -125,6 +125,7 @@ fun StatusesScreen(
                         tone = if (effect.isError) JengaSnackbarTone.Error else JengaSnackbarTone.Neutral,
                     )
                 }
+
                 is StatusesScreenEffect.ShowSaved -> launch {
                     val result = snackbarHostState.showSnackbar(
                         message = effect.message.asString(resources),
@@ -136,8 +137,11 @@ fun StatusesScreen(
                         viewModel.sendEvent(StatusesScreenUiEvents.UndoSave(effect.savedUris))
                     }
                 }
+
                 is StatusesScreenEffect.RequestAccess -> requestAccess(effect.request)
+
                 is StatusesScreenEffect.StartShare -> context.startActivity(effect.intent)
+
                 is StatusesScreenEffect.OpenViewer -> currentOpenViewer(effect.index)
             }
         }
@@ -221,6 +225,7 @@ private fun StatusesContent(
         ) {
             when {
                 state.isLoading -> ShimmerGrid()
+
                 state.loadFailed -> CenteredScrollable {
                     JengaErrorState(
                         title = stringResource(R.string.statuses_error_title),
@@ -230,10 +235,13 @@ private fun StatusesContent(
                         onAction = { sendEvent(StatusesScreenUiEvents.Refresh) },
                     )
                 }
+
                 state.items.isEmpty() -> CenteredScrollable {
                     NoStatusesState(reason = state.emptyReason, sendEvent = sendEvent, openWhatsApp = openWhatsApp)
                 }
+
                 state.tiles.isEmpty() -> CenteredScrollable { EmptyTabState(tab = state.tab) }
+
                 else -> StatusesGrid(state = state, sendEvent = sendEvent)
             }
         }
@@ -254,7 +262,12 @@ private fun NotifyBanner(onTurnOn: () -> Unit, onDismiss: () -> Unit, modifier: 
             .background(colors.brandSubtle)
             .padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
     ) {
-        JengaIcon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = colors.onBrandSubtle, size = 20.dp)
+        JengaIcon(
+            Icons.Outlined.NotificationsActive,
+            contentDescription = null,
+            tint = colors.onBrandSubtle,
+            size = 20.dp,
+        )
         JengaText(
             text = stringResource(R.string.statuses_notify_banner),
             style = JengaTheme.typography.bodyMedium,
@@ -438,7 +451,11 @@ private fun CenteredScrollable(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun NoStatusesState(reason: EmptyReason, sendEvent: (StatusesScreenUiEvents) -> Unit, openWhatsApp: () -> Unit) {
+private fun NoStatusesState(
+    reason: EmptyReason,
+    sendEvent: (StatusesScreenUiEvents) -> Unit,
+    openWhatsApp: () -> Unit,
+) {
     when (reason) {
         EmptyReason.NoStatusesYet -> JengaEmptyState(
             title = stringResource(R.string.statuses_empty_none_title),
@@ -447,6 +464,7 @@ private fun NoStatusesState(reason: EmptyReason, sendEvent: (StatusesScreenUiEve
             actionLabel = stringResource(R.string.statuses_open_whatsapp),
             onAction = openWhatsApp,
         )
+
         EmptyReason.NeedsAccess -> JengaEmptyState(
             title = stringResource(R.string.statuses_empty_access_title),
             description = stringResource(R.string.statuses_empty_access_body),
@@ -455,6 +473,7 @@ private fun NoStatusesState(reason: EmptyReason, sendEvent: (StatusesScreenUiEve
             onAction = { sendEvent(StatusesScreenUiEvents.RetryAccess) },
             actionVariant = JengaButtonVariant.Primary,
         )
+
         EmptyReason.WhatsAppNotInstalled -> JengaEmptyState(
             title = stringResource(R.string.statuses_empty_missing_title),
             description = stringResource(R.string.statuses_empty_missing_body),
@@ -471,11 +490,13 @@ private fun EmptyTabState(tab: StatusTab) {
             description = stringResource(R.string.statuses_empty_none_body),
             icon = { JengaIcon(Icons.Outlined.PhotoLibrary, contentDescription = null) },
         )
+
         StatusTab.Videos -> JengaEmptyState(
             title = stringResource(R.string.statuses_empty_videos),
             description = stringResource(R.string.statuses_empty_none_body),
             icon = { JengaIcon(Icons.Outlined.PhotoLibrary, contentDescription = null) },
         )
+
         StatusTab.Saved -> JengaEmptyState(
             title = stringResource(R.string.saved_empty_title),
             description = stringResource(R.string.statuses_empty_saved_body),

@@ -6,8 +6,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import com.breens.whatsappstatussaver.core.seen.SeenIds
 import com.breens.whatsappstatussaver.core.model.WhatsAppApp
+import com.breens.whatsappstatussaver.core.seen.SeenIds
 import com.breens.whatsappstatussaver.preferences.domain.PreferencesRepository
 import com.breens.whatsappstatussaver.preferences.domain.ThemeMode
 import javax.inject.Inject
@@ -15,12 +15,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-class PreferenceRepositoryImpl @Inject constructor(
-    private val dataStore: DataStore<Preferences>,
-) : PreferencesRepository {
+class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataStore<Preferences>) :
+    PreferencesRepository {
 
-    override suspend fun treeUri(app: WhatsAppApp): String? =
-        dataStore.data.first()[PreferencesKeys.treeUri(app)]
+    override suspend fun treeUri(app: WhatsAppApp): String? = dataStore.data.first()[PreferencesKeys.treeUri(app)]
 
     override suspend fun setTreeUri(app: WhatsAppApp, uri: String?) {
         dataStore.edit { prefs ->
@@ -55,12 +53,12 @@ class PreferenceRepositoryImpl @Inject constructor(
     override suspend fun markSeen(ids: Collection<String>) {
         if (ids.isEmpty()) return
         dataStore.edit {
-            it[PreferencesKeys.SEEN_IDS] = SeenIds.add(it[PreferencesKeys.SEEN_IDS].orEmpty(), ids, System.currentTimeMillis())
+            it[PreferencesKeys.SEEN_IDS] =
+                SeenIds.add(it[PreferencesKeys.SEEN_IDS].orEmpty(), ids, System.currentTimeMillis())
         }
     }
 
-    override fun themeMode(): Flow<ThemeMode> =
-        dataStore.data.map { ThemeMode.fromKey(it[PreferencesKeys.THEME_MODE]) }
+    override fun themeMode(): Flow<ThemeMode> = dataStore.data.map { ThemeMode.fromKey(it[PreferencesKeys.THEME_MODE]) }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[PreferencesKeys.THEME_MODE] = mode.key }
@@ -75,8 +73,7 @@ class PreferenceRepositoryImpl @Inject constructor(
         dataStore.edit { it[PreferencesKeys.DISABLED_APPS] = apps.mapTo(mutableSetOf()) { app -> app.analyticsKey } }
     }
 
-    override fun notifyEnabled(): Flow<Boolean> =
-        dataStore.data.map { it[PreferencesKeys.NOTIFY_ENABLED] ?: false }
+    override fun notifyEnabled(): Flow<Boolean> = dataStore.data.map { it[PreferencesKeys.NOTIFY_ENABLED] ?: false }
 
     override suspend fun setNotifyEnabled(enabled: Boolean) {
         dataStore.edit { it[PreferencesKeys.NOTIFY_ENABLED] = enabled }
@@ -93,7 +90,13 @@ class PreferenceRepositoryImpl @Inject constructor(
 
     override suspend fun setWatcherSnapshot(keys: Set<String>?) {
         dataStore.edit { prefs ->
-            if (keys == null) prefs.remove(PreferencesKeys.WATCHER_SNAPSHOT) else prefs[PreferencesKeys.WATCHER_SNAPSHOT] = keys
+            if (keys ==
+                null
+            ) {
+                prefs.remove(PreferencesKeys.WATCHER_SNAPSHOT)
+            } else {
+                prefs[PreferencesKeys.WATCHER_SNAPSHOT] = keys
+            }
         }
     }
 }

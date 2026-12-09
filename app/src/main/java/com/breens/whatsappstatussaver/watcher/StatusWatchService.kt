@@ -137,7 +137,9 @@ class StatusWatchService : Service() {
         /** Call only while the app is on screen: Android blocks starting it from the background. */
         fun start(context: Context) {
             stopReason = null
-            runCatching { ContextCompat.startForegroundService(context, Intent(context, StatusWatchService::class.java)) }
+            runCatching {
+                ContextCompat.startForegroundService(context, Intent(context, StatusWatchService::class.java))
+            }
         }
 
         /** [reason]: off (setting turned off), user (the notification's Stop button) or flag_off (Remote Config). */

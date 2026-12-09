@@ -68,7 +68,10 @@ class ViewerViewModel @Inject constructor(
     private val route = savedStateHandle.toRoute<ViewerRoute>()
 
     private val _state = MutableStateFlow(
-        ViewerUiState(items = queue.items, page = route.startIndex.coerceIn(0, (queue.items.size - 1).coerceAtLeast(0))),
+        ViewerUiState(
+            items = queue.items,
+            page = route.startIndex.coerceIn(0, (queue.items.size - 1).coerceAtLeast(0)),
+        ),
     )
     val state = _state.asStateFlow()
 
@@ -138,9 +141,14 @@ class ViewerViewModel @Inject constructor(
             _state.update { it.copy(saving = false, savedNames = names) }
             when (result) {
                 is SaveResult.Saved, is SaveResult.AlreadySaved -> {
-                    analytics.track(Events.mediaSaved(item.kind, Surface.Viewer, alreadySaved = result is SaveResult.AlreadySaved))
-                    message(UiText.Res(if (item.isVideo) R.string.statuses_saved_video else R.string.statuses_saved_photo))
+                    analytics.track(
+                        Events.mediaSaved(item.kind, Surface.Viewer, alreadySaved = result is SaveResult.AlreadySaved),
+                    )
+                    message(
+                        UiText.Res(if (item.isVideo) R.string.statuses_saved_video else R.string.statuses_saved_photo),
+                    )
                 }
+
                 is SaveResult.Failed -> {
                     analytics.track(Events.mediaSaveFailed(item.kind, result.reason))
                     message(UiText.Plural(R.plurals.statuses_save_failed, 1), isError = true)

@@ -14,11 +14,7 @@ enum class StatusTab(val analyticsKey: String) {
 }
 
 /** One grid tile. */
-data class StatusTile(
-    val item: StatusItem,
-    val isNew: Boolean,
-    val isSaved: Boolean,
-) {
+data class StatusTile(val item: StatusItem, val isNew: Boolean, val isSaved: Boolean) {
     val id: String get() = item.uri.toString()
 }
 
@@ -47,7 +43,6 @@ data class StatusesScreenUiState(
     val isSaving: Boolean = false,
     /** The "Turn on" banner for new-status notifications (spec 2.7). */
     val showNotifyBanner: Boolean = false,
-    /** Photo open in the temporary full-screen dialog, until the viewer lands (spec 2.2). */
 ) {
     private val inApp: List<StatusItem> = items.filter { appFilter == null || it.app == appFilter }
 
@@ -71,14 +66,13 @@ data class StatusesScreenUiState(
             StatusTile(item = item, isNew = !saved && item.uri.toString() !in seenIds, isSaved = saved)
         }
 
-    fun sections(now: Long): List<TileSection> =
-        if (tab == StatusTab.Saved) {
-            listOf(TileSection(group = null, tiles = tiles)).filter { it.tiles.isNotEmpty() }
-        } else {
-            tiles.groupBy { DateGroup.of(it.item.lastModified, now) }
-                .toSortedMap()
-                .map { (group, tiles) -> TileSection(group, tiles) }
-        }
+    fun sections(now: Long): List<TileSection> = if (tab == StatusTab.Saved) {
+        listOf(TileSection(group = null, tiles = tiles)).filter { it.tiles.isNotEmpty() }
+    } else {
+        tiles.groupBy { DateGroup.of(it.item.lastModified, now) }
+            .toSortedMap()
+            .map { (group, tiles) -> TileSection(group, tiles) }
+    }
 
     val selectedItems: List<StatusItem> get() = items.filter { it.uri.toString() in selectedIds }
 }

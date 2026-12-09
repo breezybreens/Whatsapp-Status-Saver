@@ -16,9 +16,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class StatusRepositoryImpl @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-) : StatusRepository {
+class StatusRepositoryImpl @Inject constructor(@param:ApplicationContext private val context: Context) :
+    StatusRepository {
 
     private data class Entry(
         val uri: Uri,

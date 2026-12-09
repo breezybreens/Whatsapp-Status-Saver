@@ -60,7 +60,11 @@ fun SelectionBar(
             style = JengaTheme.typography.titleMedium,
             modifier = Modifier.weight(1f),
         )
-        JengaButton(text = stringResource(R.string.statuses_share), onClick = onShare, variant = JengaButtonVariant.Outline)
+        JengaButton(
+            text = stringResource(R.string.statuses_share),
+            onClick = onShare,
+            variant = JengaButtonVariant.Outline,
+        )
         JengaButton(text = primaryLabel, onClick = onPrimary, variant = primaryVariant, loading = primaryLoading)
     }
 }

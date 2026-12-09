@@ -30,7 +30,9 @@ class SaveFromNotificationWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val id = inputData.getInt(KEY_NOTIFICATION_ID, 0)
-        val statuses = inputData.getStringArray(KEY_STATUSES)?.filterNotNull().orEmpty().mapNotNull(NotifiedStatus::decode)
+        val statuses = inputData.getStringArray(
+            KEY_STATUSES,
+        )?.filterNotNull().orEmpty().mapNotNull(NotifiedStatus::decode)
         if (statuses.isEmpty()) {
             notifier.cancel(id)
             return Result.success()

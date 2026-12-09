@@ -43,6 +43,7 @@ sealed interface StatusesScreenEffect {
     data class ShowSaved(val message: UiText, val savedUris: List<Uri>) : StatusesScreenEffect
     data class RequestAccess(val request: AccessRequest) : StatusesScreenEffect
     data class StartShare(val intent: Intent) : StatusesScreenEffect
+
     /** Open the viewer on [index] of the queue the ViewModel just filled. */
     data class OpenViewer(val index: Int) : StatusesScreenEffect
 }
