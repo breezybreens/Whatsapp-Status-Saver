@@ -7,11 +7,21 @@
 #
 # Tags created with GITHUB_TOKEN don't start other workflows, so publishing runs here, after
 # release-please, instead of in a workflow triggered by the tag.
+#
+# If publishing fails after the release was created, fix the cause and run this workflow by hand
+# (Actions > Release > Run workflow) with the release's tag: it publishes that tag again and skips
+# release-please.
 name: Release
 
 on:
   push:
     branches: [master]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of an existing release to publish again, for example v2.0.0
+        required: true
+        type: string
 
 # One release at a time, and never cancel one halfway through an upload.
 concurrency:
@@ -23,6 +33,7 @@ permissions:
 
 jobs:
   release-please:
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # Tag and create the GitHub release
@@ -39,15 +50,20 @@ jobs:
 
   publish:
     needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    # always() lets this run by hand, when release-please is skipped.
+    if: >-
+      ${{ always() && (needs.release-please.outputs.release_created == 'true'
+      || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     environment: internal
     permissions:
       contents: write # Attach the bundle and mapping file to the GitHub release
+    env:
+      TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: ${{ env.TAG }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -60,6 +76,8 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          # The release source set holds only this git-ignored file, so the folder isn't in git.
+          mkdir -p app/src/release
           echo "$GOOGLE_SERVICES_JSON" > app/src/release/google-services.json
           echo "UPLOAD_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
@@ -77,7 +95,6 @@ jobs:
       - name: Attach the bundle and mapping file to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
           gh release upload "$TAG" --clobber \
             app/build/outputs/bundle/release/app-release.aab \
