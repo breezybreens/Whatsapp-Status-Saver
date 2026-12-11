@@ -8,7 +8,6 @@
 * add per-app language, draft translations and an accessibility pass ([d133dbb](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/d133dbbcff59e4ef8ee04bf7b515a0c07d0316fc))
 * add the full-screen viewer ([58e83b5](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/58e83b504976143be7514c3b462af15b34bf3442))
 * add the Saved tab ([beb21ac](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/beb21acd58c432a92486a067fed5389b18cf7cd7))
-* animate the splash icon on Android 12+ ([127ba63](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/127ba635ca293e612b871668e615f78220310a1c))
 * animate the splash icon on Android 12+ ([aed8ec3](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/aed8ec37f104e59bb905349dc3da25ffff3dbf68))
 * ask for notifications in context and help with battery limits ([7d34c4e](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/7d34c4e080ca622861cc79b31e6dfb8efb76178e))
 * Jenga theme, theme setting and three-tab shell ([e35467d](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/e35467d7a29f6a08f27dea99866cb9689a278675))
@@ -16,9 +15,7 @@
 * rebuild status access, saving and analytics foundation ([470cf71](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/470cf7137431d60dcb12fc382707a480a3ce72de))
 * redesign onboarding and Settings ([1953031](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/19530313f5621b355295d511af2b63d0f3c2a442))
 * redesign the Statuses tab ([b28a42d](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/b28a42dca24e57624b1d6f76107ea6a90afbae87))
-* refresh the app icon with a status ring and download arrow ([18f99fd](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/18f99fd8799dc411daa0e3e08a8e60595d8bf46f))
 * refresh the app icon with a status ring and download arrow ([bbdc189](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/bbdc18964aaa14d1acfeb92ed5b2cb2fedc1264f))
-* switch new-status notifications on remotely with Remote Config ([f4fdf96](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/f4fdf96c97b7440ffa5b00ee38c631490f1f2256))
 * switch new-status notifications on remotely with Remote Config ([fc6104d](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/fc6104d258fe91c2ffbbfa8ad5558d1ded58c077))
 * watch status folders live while notifications are on ([de88336](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/de88336c972886f8b963bafc6de8a841bb0ae36c))
 
