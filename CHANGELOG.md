@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/breezybreens/Whatsapp-Status-Saver/compare/v2.0.0...v2.0.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* target Android 16 (API 36), which Google Play requires for updates ([#11](https://github.com/breezybreens/Whatsapp-Status-Saver/issues/11)) ([79f75cd](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/79f75cd4bbb75165c27ed4678dd3cbc8ca4d7b09))
+
 ## [2.0.0](https://github.com/breezybreens/Whatsapp-Status-Saver/compare/v1.3.0...v2.0.0) (2026-12-09)
 
 
