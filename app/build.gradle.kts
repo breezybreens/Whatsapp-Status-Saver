@@ -80,7 +80,8 @@ val uploadKeystore = secret("UPLOAD_KEYSTORE_FILE")
 
 android {
     namespace = "com.breens.whatsappstatussaver"
-    // 37.1: Compose 1.13 (BOM 2026.12) needs the API 37 minor release. targetSdk stays 35.
+    // 37.1: Compose 1.13 (BOM 2026.12) needs the API 37 minor release. targetSdk is 36, the lowest
+    // Google Play accepts for updates.
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -90,7 +91,7 @@ android {
     defaultConfig {
         applicationId = "com.breens.whatsappstatussaver"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
 
