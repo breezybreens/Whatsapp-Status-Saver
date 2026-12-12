@@ -103,6 +103,7 @@
     <string name="settings_send_feedback">Send feedback</string>
     <string name="settings_feedback_subject">Statuses Saver feedback</string>
     <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_terms">Terms of use</string>
     <string name="settings_storage">Language &amp; storage</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">Phone\'s language</string>

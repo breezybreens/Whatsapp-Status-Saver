@@ -83,6 +83,7 @@
     <string name="settings_send_feedback">सुझाव भेजें</string>
     <string name="settings_feedback_subject">Statuses Saver के बारे में सुझाव</string>
     <string name="settings_privacy_policy">निजता नीति</string>
+    <string name="settings_terms">उपयोग की शर्तें</string>
     <string name="settings_storage">भाषा और स्टोरेज</string>
     <string name="settings_language">भाषा</string>
     <string name="settings_language_system">फ़ोन की भाषा</string>

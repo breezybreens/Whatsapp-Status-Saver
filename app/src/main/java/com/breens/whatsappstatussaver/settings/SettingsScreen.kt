@@ -62,8 +62,8 @@ import io.github.joelkanyi.jenga.component.tabs.JengaSegmentedControl
 import io.github.joelkanyi.jenga.component.text.JengaText
 import io.github.joelkanyi.jenga.theme.JengaTheme
 
-private const val PRIVACY_POLICY_URL =
-    "https://doc-hosting.flycricket.io/status-saver-privacy-policy/5be064ae-5023-4c71-8101-8c7afe18880d/privacy"
+private const val PRIVACY_POLICY_URL = "https://breezybreens.github.io/statuses-saver-privacy/"
+private const val TERMS_URL = "https://breezybreens.github.io/statuses-saver-privacy/terms"
 private const val SUPPORT_EMAIL = "mbakabreens@gmail.com"
 
 @Composable
@@ -187,6 +187,14 @@ fun SettingsScreen(openApps: () -> Unit, viewModel: SettingsViewModel = hiltView
                 JengaListItem(
                     headline = stringResource(R.string.settings_privacy_policy),
                     onClick = { openUrl(context, PRIVACY_POLICY_URL) },
+                    trailingContent = {
+                        JengaIcon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                    },
+                )
+                JengaDivider()
+                JengaListItem(
+                    headline = stringResource(R.string.settings_terms),
+                    onClick = { openUrl(context, TERMS_URL) },
                     trailingContent = {
                         JengaIcon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
                     },
