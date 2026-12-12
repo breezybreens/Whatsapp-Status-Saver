@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/breezybreens/Whatsapp-Status-Saver/compare/v2.0.1...v2.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* point Settings to the new privacy policy and add the terms of use ([#13](https://github.com/breezybreens/Whatsapp-Status-Saver/issues/13)) ([a528c73](https://github.com/breezybreens/Whatsapp-Status-Saver/commit/a528c73822b5cd006630547421061f79c388d1a0))
+
 ## [2.0.1](https://github.com/breezybreens/Whatsapp-Status-Saver/compare/v2.0.0...v2.0.1) (2026-12-11)
 
 
