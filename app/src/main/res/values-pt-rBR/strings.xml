@@ -89,6 +89,7 @@
     <string name="settings_send_feedback">Enviar feedback</string>
     <string name="settings_feedback_subject">Feedback do Statuses Saver</string>
     <string name="settings_privacy_policy">Política de privacidade</string>
+    <string name="settings_terms">Termos de uso</string>
     <string name="settings_storage">Idioma e armazenamento</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Idioma do celular</string>
