@@ -13,6 +13,8 @@
 
 <a href="https://play.google.com/store/apps/details?id=com.breens.whatsappstatussaver"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" height="80"/></a>
 
+**[Website](https://breezybreens.github.io/statuses-saver/)** · [Privacy policy](https://breezybreens.github.io/statuses-saver-privacy/) · [Terms of use](https://breezybreens.github.io/statuses-saver-privacy/terms)
+
 </div>
 
 > [!NOTE]
@@ -123,6 +125,7 @@ cd Whatsapp-Status-Saver
 
 - Photos and videos never leave your phone. On Android 10+ the app reads only the status folders you grant it (Android 7–9 use the storage permission). It doesn't request `READ_MEDIA_*` permissions or use Accessibility.
 - Usage analytics and crash reports are anonymous and can be turned off in **Settings › Share anonymous usage data**.
+- The full details are in the [privacy policy](https://breezybreens.github.io/statuses-saver-privacy/).
 
 ## Security
 
